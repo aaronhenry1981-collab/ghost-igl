@@ -25,8 +25,8 @@ const CHECKS = [
   { name: 'API: /me (auth gate)',       url: `${API_URL}/me`,                           expect: 401 },
   { name: 'API: /admin (auth gate)',    url: `${API_URL}/admin/users`,                  expect: 401 },
   { name: 'Login identity service',     url: COGNITO_JWKS_URL,                          expect: 200 },
-  { name: 'Stripe checkout (Pro)',      url: 'https://buy.stripe.com/cNi7sM2oGdvSaZ97K27ss0f', expect: 200, opaque: true },
-  { name: 'Stripe checkout (Elite)', url: 'https://buy.stripe.com/14AcN61kCbnK3wH1lE7ss0h', expect: 200, opaque: true },
+  { name: 'Membership pricing', url: `${SITE_URL}/pricing`, expect: 200 },
+  { name: 'Membership checkout (sign-in required)', url: `${API_URL}/me/membership-checkout`, method: 'POST', expect: 401 },
 ]
 
 const html = `<!doctype html>
@@ -106,19 +106,16 @@ const html = `<!doctype html>
   <script>
     const CHECKS = ${JSON.stringify(CHECKS)};
 
-    async function probe(url, expect, opaque) {
+    async function probe(url, expect, method = 'GET') {
       try {
         const t0 = performance.now();
-        // Stripe Checkout intentionally does not expose its response to
-        // cross-origin browser JavaScript. A successful no-cors fetch is an
-        // opaque response, which still proves the checkout host is reachable.
         const res = await fetch(url, {
           cache: 'no-store',
-          mode: opaque ? 'no-cors' : 'cors',
+          method,
+          credentials: 'omit',
         }).catch(() => null);
         const dt = Math.round(performance.now() - t0);
         if (!res) return { ok: false, status: 0, ms: dt };
-        if (opaque && res.type === 'opaque') return { ok: true, status: 0, ms: dt };
         return { ok: res.status === expect, status: res.status, ms: dt };
       } catch (err) {
         return { ok: false, status: 0, ms: 0, err: err.message };
@@ -131,7 +128,7 @@ const html = `<!doctype html>
       let okCount = 0, failCount = 0;
       for (let i = 0; i < CHECKS.length; i++) {
         const c = CHECKS[i];
-        const result = await probe(c.url, c.expect, c.opaque);
+        const result = await probe(c.url, c.expect, c.method);
         const el = document.querySelector(\`[data-idx="\${i}"]\`);
         if (!el) continue;
         el.classList.remove('pending');
