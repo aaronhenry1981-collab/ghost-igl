@@ -21,7 +21,7 @@ import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda'
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { DynamoDBDocumentClient, PutCommand, QueryCommand, UpdateCommand, GetCommand } from '@aws-sdk/lib-dynamodb'
 import { createHash, randomUUID } from 'node:crypto'
-import { BedrockRuntimeClient, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime'
+import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime'
 import { CognitoJwtVerifier } from 'aws-jwt-verify'
 import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -86,8 +86,8 @@ const bedrock = new BedrockRuntimeClient({ region: process.env.AWS_REGION || 'us
 
 const SUBS_TABLE = process.env.SUBSCRIPTIONS_TABLE || 'ghost-igl-subscriptions'
 const PROFILES_TABLE = process.env.PROFILES_TABLE || 'ghost-igl-profiles'
-const MODEL_ID = process.env.VOD_MODEL_ID || 'us.anthropic.claude-sonnet-4-5-20250929-v1:0'
-const BUDGET_MODEL_ID = process.env.VOD_READER_MODEL_ID || 'us.anthropic.claude-haiku-4-5-20251001-v1:0'
+const MODEL_ID = process.env.VOD_MODEL_ID || 'us.amazon.nova-lite-v1:0'
+const BUDGET_MODEL_ID = process.env.VOD_READER_MODEL_ID || 'us.amazon.nova-lite-v1:0'
 const VOD_AI_ENABLED = !['0', 'false', 'off', 'no'].includes(String(process.env.VOD_AI_ENABLED || '1').toLowerCase())
 const VOD_ADMIN_DAILY_LIMIT = Math.max(1, parseInt(process.env.VOD_ADMIN_DAILY_LIMIT || '3', 10))
 const lambda = new LambdaClient({ region: process.env.AWS_REGION || 'us-east-1' })
@@ -933,6 +933,9 @@ async function callBedrock(gameId, images, userContext, tier, deadline = Date.no
       source: { type: 'base64', media_type: images[i].media_type, data: images[i].base64 },
     })
   }
+  const knownMap = typeof userContext.map === 'string' ? userContext.map.trim() || null : null
+  const knownSite = typeof userContext.site === 'string' ? userContext.site.trim() || null : null
+  const requiredLabels = JSON.stringify({ map: knownMap, site: knownSite, round_phase: 'unknown' })
   const hintParts = []
   if (userContext.map) hintParts.push(`Map: ${userContext.map}`)
   if (userContext.site) hintParts.push(`Site: ${userContext.site}`)
@@ -942,18 +945,16 @@ async function callBedrock(gameId, images, userContext, tier, deadline = Date.no
   const hintLine = hintParts.length ? `\n\nUser-supplied context (not visual proof; preserve these labels and describe conflicts as uncertainty): ${hintParts.join(' · ')}` : ''
   content.push({
     type: 'text',
-    text: `Analyze ${images.length === 1 ? 'this screenshot' : 'these screenshots as a single session — they\'re all from the same player, often the same match'}. The game is ${meta.name}. Return the strict JSON described in your system prompt.${hintLine}`,
+    text: `Analyze ${images.length === 1 ? 'this screenshot' : 'these screenshots as a single session — they\'re all from the same player, often the same match'}. The game is ${meta.name}. Return the strict JSON described in your system prompt.${hintLine}\nCopy these three fields into every per_image[].detected object exactly: ${requiredLabels}. Set session.detected_map to ${JSON.stringify(knownMap)}. Leave each missing label as the JSON literal null. Include one practical drill in practice_plan.this_week grounded in a visible observation. If a detail cannot be read, make the drill a way to verify it in the game.`,
   })
 
   const input = {
-    anthropic_version: 'bedrock-2023-05-31',
     max_tokens: ['basic', 'pro'].includes(tier) ? 1400 : 2400,
-    temperature: 0.2,
     system: buildSystemPrompt(gameId, userContext),
     messages: [{ role: 'user', content }],
   }
 
-  const text = await invokeModel(input, MODEL_ID, deadline)
+  const text = await invokeModel(input, tier === 'basic' ? BUDGET_MODEL_ID : MODEL_ID, deadline)
   let parsed = parseModelJson(text)
   let validationErrors = parsed ? validateAnalysis(parsed, images.length) : ['result was not valid JSON']
   if (validationErrors.length === 0) return requireGroundedAnalysis(parsed, images.length, userContext)
@@ -961,9 +962,7 @@ async function callBedrock(gameId, images, userContext, tier, deadline = Date.no
   // One bounded repair attempt is cheaper and kinder than returning malformed
   // data to the UI. It receives no images or secrets, only the model output.
   const repairInput = {
-    anthropic_version: 'bedrock-2023-05-31',
     max_tokens: ['basic', 'pro'].includes(tier) ? 1400 : 2400,
-    temperature: 0,
     system: `Repair the candidate into strict JSON matching this schema. Preserve supported observations; do not add facts. Return JSON only.\n${GROUNDING_RULES}\nSupplied context: ${JSON.stringify(userContext)}\n${RESPONSE_SCHEMA}`,
     messages: [{ role: 'user', content: [{ type: 'text', text: `Validation errors:\n- ${validationErrors.join('\n- ')}\n\nCandidate:\n${text.slice(0, 14000)}` }] }],
   }
@@ -980,9 +979,7 @@ async function callBedrock(gameId, images, userContext, tier, deadline = Date.no
 
 async function callRankSnapshot(image, deadline = Date.now() + REVIEW_REQUEST_BUDGET_MS) {
   const input = {
-    anthropic_version: 'bedrock-2023-05-31',
     max_tokens: 650,
-    temperature: 0,
     system: `Read a Rainbow Six Siege rank/stat overview screenshot. This is evidence extraction, not coaching. Read only text and numbers visibly present. Never infer a rank from colors, emblems, prior seasons, username history, or model memory. Use null for every unreadable field. Rank must be one exact Ranked 3.0 division from Copper V through Champion I. Confidence must measure legibility of the exact rank text. Return strict JSON only matching:\n${RANK_SNAPSHOT_SCHEMA}`,
     messages: [{ role: 'user', content: [
       { type: 'image', source: { type: 'base64', media_type: image.media_type, data: image.base64 } },
@@ -994,15 +991,27 @@ async function callRankSnapshot(image, deadline = Date.now() + REVIEW_REQUEST_BU
 }
 
 async function invokeModel(input, modelId = MODEL_ID, deadline = Date.now() + REVIEW_REQUEST_BUDGET_MS) {
-  const resp = await withRequestDeadline(signal => bedrock.send(new InvokeModelCommand({
+  const messages = input.messages.map(({ role, content }) => ({
+    role,
+    content: content.map(block => block.type === 'image'
+      ? { image: { format: block.source.media_type.slice(6), source: { bytes: Buffer.from(block.source.data, 'base64') } } }
+      : { text: block.text }),
+  }))
+  const command = new ConverseCommand({
     modelId,
-    contentType: 'application/json',
-    accept: 'application/json',
-    body: JSON.stringify(input),
-  }), { abortSignal: signal }), deadline)
-  const decoded = JSON.parse(new TextDecoder().decode(resp.body))
-  console.info('vod_model_usage', JSON.stringify({ modelId, inputTokens: decoded.usage?.input_tokens ?? null, outputTokens: decoded.usage?.output_tokens ?? null, requestId: resp.$metadata?.requestId ?? null, attempts: resp.$metadata?.attempts ?? null }))
-  return decoded.content?.[0]?.text || ''
+    system: [{ text: input.system }],
+    messages,
+    inferenceConfig: { maxTokens: input.max_tokens, ...(modelId.includes('amazon.nova') ? { temperature: 0 } : {}) },
+  })
+  const response = await withRequestDeadline(signal => bedrock.send(command, { abortSignal: signal }), deadline)
+  console.info('vod_model_usage', JSON.stringify({
+    modelId,
+    inputTokens: response.usage?.inputTokens,
+    outputTokens: response.usage?.outputTokens,
+    requestId: response.$metadata?.requestId,
+    attempts: response.$metadata?.attempts,
+  }))
+  return (response.output?.message?.content || []).map(block => block.text || '').join('')
 }
 
 function parseModelJson(text) {
