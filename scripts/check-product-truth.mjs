@@ -63,6 +63,7 @@ for (const path of walkHtml(join(ROOT, 'dist'))) {
   // filename. They are not visitor-facing marketing copy.
   const visitorCopy = content.replace(/<link\b[^>]*>/gi, '')
   if (retiredTrialClaim.test(visitorCopy)) errors.push(`${relative}: advertises the discontinued trial`)
+  if (/\bBasic (?:is free|is a free (?:plan|membership))\b/i.test(visitorCopy)) errors.push(`${relative}: advertises Basic as free`)
   if (otherGames.test(visitorCopy)) errors.push(`${relative}: promotes another game`)
   // P0-7: the founding window closed on 2026-08-31.
   if (/Founding rate \$9|locked in for life|\$9\/mo until/i.test(visitorCopy)) errors.push(`${relative}: advertises the expired founding rate`)
