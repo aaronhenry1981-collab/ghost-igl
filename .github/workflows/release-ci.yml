@@ -49,6 +49,10 @@ jobs:
           node scripts/squad/build-preview.mjs
           python3 scripts/squad/build-backend.py --out .squad-ci-package
           SQUAD_PACKAGE_DIR=.squad-ci-package NODE_OPTIONS="--import=./scripts/test-netguard.mjs" node --test scripts/squad/packaged-runtime.check.mjs
+      - name: Mobile membership, round review and next drill
+        run: |
+          npm install --prefix "$RUNNER_TEMP/recon-mobile" --no-audit --no-fund puppeteer-core@24.15.0
+          RECON_TEST_BROWSER_MODULE="$RUNNER_TEMP/recon-mobile/node_modules/puppeteer-core" node review-tests/mobile/check.mjs
       - name: Customer success + Support tests
         run: npm run test:customer-success
       - name: Support fixtures match the backend

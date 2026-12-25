@@ -11,6 +11,8 @@ export function deferOnboardingUntilAfterPlan(storage = globalThis.sessionStorag
 }
 
 export function onboardingDeferredHere(pathname = '', storage = globalThis.sessionStorage) {
+  // Keep a first-time member's active purchase and review steps accessible on small screens.
+  if (['/pricing', '/account', '/vod', '/progress'].includes(pathname.replace(/\/+$/, ''))) return true
   try {
     return storage?.getItem(KEY) === '1' && PLAN_PATHS.some((path) => pathname.startsWith(path))
   } catch {

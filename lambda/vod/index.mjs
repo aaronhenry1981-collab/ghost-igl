@@ -221,6 +221,12 @@ function buildGameContextSlice(gameId, userContext) {
   if (gameId === 'r6' && ctx.current_patch) {
     lines.push(`CURRENT PATCH FACTS (authoritative; prefer these over model memory):\n${JSON.stringify(ctx.current_patch, null, 2)}`)
   }
+  if (gameId === 'r6' && ctx.official_equipment && userContext?.operator) {
+    const fold = value => String(value).normalize('NFKD').replace(/\p{Diacritic}/gu, '').replace(/ø/gi, 'o').toLowerCase()
+    const roster = ctx.official_equipment.operators || {}
+    const name = Object.keys(roster).find(key => fold(key) === fold(userContext.operator))
+    if (name) lines.push('Available equipment for ' + name + ' (Ubisoft, ' + ctx.official_equipment.verifiedOn + '): ' + JSON.stringify(roster[name]) + '. Availability does not establish what this player equipped.')
+  }
   if (gameMeta?.tagline) lines.push(`MODE: ${gameMeta.tagline}`)
   if (gameMeta?.sides && typeof gameMeta.sides === 'object') {
     const sides = Object.entries(gameMeta.sides).map(([k, v]) => `${k}: ${v}`).join(' · ')

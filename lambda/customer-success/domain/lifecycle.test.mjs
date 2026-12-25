@@ -43,7 +43,7 @@ test('new customer: signed up, healthy, mission is to finish the profile', async
   const { mission, activation, view } = await customerView('new')
   assert.equal(mission.id, 'complete_profile')
   assert.equal(activation.done, 0)
-  assert.equal(view.membership.planLabel, 'Basic')
+  assert.equal(view.membership.planLabel, 'Free preview')
   assert.equal(view.roadToChampion, null, 'no fabricated 0% progress')
 })
 

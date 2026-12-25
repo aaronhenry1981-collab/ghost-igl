@@ -480,7 +480,7 @@ export default function StartPage() {
           </section>
 
           <section className="start-section" aria-labelledby="start-more-title">
-            <p className="start-kicker">Beyond the free plan</p>
+            <p className="start-kicker">Beyond the sample</p>
             <h2 id="start-more-title">What the paid tools actually do</h2>
             <div className="start-caps">
               {CAPABILITIES.map((cap) => (
@@ -615,7 +615,7 @@ export default function StartPage() {
 
           <section className="start-final" aria-labelledby="start-final-title" ref={finalRef} data-watch="final">
             <h2 id="start-final-title">Your next round starts in prep.</h2>
-            <p>Open a free plan for {FREE_MAP_NAMES}, take a job, and see how the round goes.</p>
+            <p>Open a sample round plan for {FREE_MAP_NAMES}, take a job, and see how the round goes.</p>
             <Link to={primaryHref} className="btn btn-primary btn-lg start-cta" onClick={trackPrimary('start-final')}>
               {primaryLabel} <span aria-hidden="true">→</span>
             </Link>

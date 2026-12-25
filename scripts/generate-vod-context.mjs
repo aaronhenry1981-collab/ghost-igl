@@ -7,7 +7,7 @@
 // Output: lambda/vod/r6-context.json
 // Run: node scripts/generate-vod-context.mjs
 
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { verifiedFor } from '../src/data/verified-callouts.js'
@@ -109,7 +109,15 @@ for (const [name, data] of Object.entries(opIndex)) {
   }
 }
 
-writeFileSync(OUT, JSON.stringify(ctx, null, 2))
+// The reviewed equipment file is a private deployment input. Only add it to a private output.
+if (process.env.R6_EQUIPMENT_SNAPSHOT && process.env.R6_PRIVATE_CONTEXT_OUT) {
+  const equipment = JSON.parse(readFileSync(process.env.R6_EQUIPMENT_SNAPSHOT, 'utf8'))
+  if (!equipment.verifiedOn || !equipment.operators) throw new Error('Incomplete equipment snapshot')
+  ctx.official_equipment = equipment
+  writeFileSync(process.env.R6_PRIVATE_CONTEXT_OUT, JSON.stringify(ctx, null, 2))
+} else {
+  writeFileSync(OUT, JSON.stringify(ctx, null, 2))
+}
 const size = JSON.stringify(ctx).length
 console.log(`✓ Wrote ${OUT} (${(size/1024).toFixed(1)} KB)`)
 console.log(`  Maps: ${Object.keys(ctx.maps).length}`)

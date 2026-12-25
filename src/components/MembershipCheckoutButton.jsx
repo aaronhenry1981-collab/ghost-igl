@@ -14,7 +14,7 @@ export default function MembershipCheckoutButton({
   onError,
   returnPath = '/',
 }) {
-  const { user } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
 
@@ -35,7 +35,7 @@ export default function MembershipCheckoutButton({
   }
 
   return (
-    <button type="button" className={className} style={style} onClick={handleClick} disabled={loading}>
+    <button type="button" className={className} style={style} onClick={handleClick} disabled={authLoading || loading}>
       {loading ? 'Opening secure checkout…' : children}
     </button>
   )
