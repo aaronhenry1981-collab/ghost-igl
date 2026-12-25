@@ -161,9 +161,9 @@ for (const interruption of ['logout', 'account', 'reset']) test(`existing ${inte
   assert.equal(app.events(), 0)
 })
 
-test('actual upload-selection callback rejects before preview FileReader and retains previous selection', () => {
+test('actual upload-selection callback rejects before preview allocation and retains previous selection', () => {
   const component = readFileSync(new URL('../components/vod/SessionUploadZone.jsx', import.meta.url), 'utf8')
-  const start = component.indexOf('const addFiles = useCallback('), end = component.indexOf('\n\n  function removeAt', start)
+  const start = component.indexOf('const addFiles = useCallback('), end = component.indexOf('\n\n  useEffect(', start)
   assert.ok(start >= 0 && end > start)
   const calls = [], previous = [image(1200000)]
   const scope = vm.createContext({

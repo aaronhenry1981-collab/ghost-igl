@@ -1462,7 +1462,7 @@ const STRATS = {
           'Mute: jammers on the Vault Checkpoint wall and the hatches',
           'Maestro: Evil Eyes on basement sightlines and plant',
           'Pulse: heartbeat intel on pushes from above',
-          'Doc: stim pistol to re-peek after a trade',
+          'Doc: check teammate status on the E-Heal Monitor',
         ],
         premiumTactics: {
           advancedSetups: [

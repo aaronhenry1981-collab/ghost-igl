@@ -1,12 +1,14 @@
 export const PLAN_RANK = Object.freeze({
   free: 0,
+  basic: 0.5,
   pro: 1,
   elite: 2,
   champion: 3,
 })
 
 export const PLAN_LABEL = Object.freeze({
-  free: 'Basic',
+  free: 'Free preview',
+  basic: 'Basic',
   pro: 'Pro',
   elite: 'Elite',
   champion: 'Champion',

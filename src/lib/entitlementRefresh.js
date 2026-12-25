@@ -5,7 +5,7 @@ export function hasVerifiedPaidCheckout(data, checkoutSessionId) {
   const status = String(data?.sub_status || '').toLowerCase()
   const sessionId = String(checkoutSessionId || '')
   return !data?.is_admin && data?.comp !== true &&
-    ['pro', 'elite', 'champion'].includes(plan) &&
+    ['basic', 'pro', 'elite', 'champion'].includes(plan) &&
     ['active', 'trialing'].includes(status) &&
     /^cus_[A-Za-z0-9]+$/.test(String(data?.stripe_customer_id || '')) &&
     /^cs_(?:live|test)_[A-Za-z0-9]+$/.test(sessionId) &&

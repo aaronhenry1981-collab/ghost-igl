@@ -27,13 +27,13 @@ const FORM_ENDPOINT = 'https://formspree.io/f/mykbrrob' // same pipe as EmailCap
 
 // Live now: the $20 first session (50% off the $40 single) and the $40 single
 // itself — the anchor that makes "50% off" literally true, and a no-commitment
-// option. Champion is the $70/mo high-touch membership with two sessions;
+// option. Champion is the $19.99/mo high-touch membership with two sessions;
 // its checkout is owned by the main pricing flow so booking credits and the
 // digital entitlement activate together.
 const TIERS = [
   { id: 'intro', type: 'intro', name: 'First Session', price: '$20', unit: '50% off the $40 single · first-timers', desc: 'Your first hour at half the single-session price. Full VOD review of the rounds you lost + a live-coached plan for your next queue. First-timers only.', cta: 'Book your first session — $20', featured: true },
   { id: 'single', type: 'single', name: 'Single Session', price: '$40', unit: 'per session', desc: 'One full hour: VOD review of your rounds and a live-coached plan for your next queue. The standard rate — book one any time, no subscription.' },
-  { id: 'champion', name: 'Champion Membership', price: '$70', unit: '/month · 2 sessions', desc: 'Everything in Elite plus two live 1:1 sessions each month. Sessions do not roll over; cancel at period end.', link: '/#pricing', cta: 'See Champion membership' },
+  { id: 'champion', name: 'Champion Membership', price: '$19.99', unit: '/month · 2 sessions', desc: 'Everything in Elite plus two live 1:1 sessions each month. Sessions do not roll over; cancel at period end.', link: '/#pricing', cta: 'See Champion membership' },
 ]
 const BOOKABLE_TIERS = TIERS.filter((tier) => tier.type)
 
@@ -45,7 +45,7 @@ const rankOptions = (selectedOrder) =>
 
 const FAQ = [
   ['What does "AI-augmented" actually mean?', 'You get a human coach working with a full AI staff. Every session uses the RECON6 stack: AI VOD breakdowns of your rounds, death-cause analysis across your sessions, and the same live-coach system that calls bans, picks, and setups in real matches. The AI finds the pattern; your coach fixes it with you. Nothing about it is hidden — the AI is the point.'],
-  ['What happens in the first session?', 'A full hour. You bring 2-3 clips or screenshots of rounds you lost, we break down the decisions that cost you rounds, and you leave with a concrete plan for your next queue. Your first session is 50% off the $40 single rate — just $20. After that, book a $40 single or choose Champion at $70/month for two sessions.'],
+  ['What happens in the first session?', 'A full hour. You bring 2-3 clips or screenshots of rounds you lost, we break down the decisions that cost you rounds, and you leave with a concrete plan for your next queue. Your first session is 50% off the $40 single rate — just $20. After that, book a $40 single or choose Champion at $19.99/month for two sessions.'],
   ['Is this boosting?', 'No. Nobody touches your account, ever. You earn every rank — coaching just stops you from making the same mistake five matches in a row.'],
   ['Console or PC?', 'Both. Your coach plays ranked on PS5 with a capture-card coaching setup, so console players get coached by someone who actually plays with their input and their lobbies. PC works exactly the same.'],
   ['How do sessions get scheduled and paid?', 'Pick an open time on the calendar and pay securely through Stripe. Your first session is $20; later single sessions are $40. A booked slot is confirmed with a calendar invite.'],
@@ -166,7 +166,7 @@ ${jsonLd.map((b) => `<script type="application/ld+json">${JSON.stringify(b)}</sc
   <div class="tiers">
 ${tierCards}
   </div>
-  <p style="color:var(--dim);font-size:.9rem;margin-top:12px">Your first session is 50% off the $40 single rate — just $20. After that, book a $40 single or choose Champion at $70/month for two sessions. Pay securely at checkout; booked slots are confirmed with a calendar invite.</p>
+  <p style="color:var(--dim);font-size:.9rem;margin-top:12px">Your first session is 50% off the $40 single rate — just $20. After that, book a $40 single or choose Champion at $19.99/month for two sessions. Pay securely at checkout; booked slots are confirmed with a calendar invite.</p>
   <p id="memberNote" style="color:var(--dim);font-size:.9rem;margin-top:8px"><strong>Champion member?</strong> <a href="/auth">Sign in</a> on this device, then come back to this page. Booking below uses one of your included sessions, with no card and no checkout.</p>
 
   <h2>How a session works</h2>

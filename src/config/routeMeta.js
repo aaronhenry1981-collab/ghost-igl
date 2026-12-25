@@ -61,10 +61,10 @@ const STATIC = {
     description: 'Rainbow Six Siege coaching and reference tools for map strats, callouts, bans, match preparation, and screenshot-based VOD feedback.',
   },
   '/pricing': {
-    title: `Recon 6 Pricing — ${usd(pro.monthlyUsd)}/mo Pro, Free Tier, R6 Coaching Plans`,
+    title: `Recon 6 Pricing — ${usd(pro.monthlyUsd)}/mo Pro, R6 Coaching Plans`,
     description: description(
-      `Basic is free with ${freeAnd}. Pro is ${usd(pro.monthlyUsd)}/mo with ${pro.aiReviewsPerMonth} AI VOD reviews, Elite ${usd(elite.monthlyUsd)}/mo with ${elite.aiReviewsPerMonth}, Champion ${usd(champion.monthlyUsd)}/mo adds two live 1:1 sessions.`,
-      `Recon 6 plans: Basic is free, Pro is ${usd(pro.monthlyUsd)}/mo, Elite ${usd(elite.monthlyUsd)}/mo and Champion ${usd(champion.monthlyUsd)}/mo. Compare AI VOD reviews, the desktop coach and live sessions.`,
+      `Basic is ${usd(PLAN_FACTS.basic.monthlyUsd)}/mo. Pro is ${usd(pro.monthlyUsd)}/mo with ${pro.aiReviewsPerMonth} AI VOD reviews, Elite ${usd(elite.monthlyUsd)}/mo with ${elite.aiReviewsPerMonth}, Champion ${usd(champion.monthlyUsd)}/mo adds two live 1:1 sessions.`,
+      `Recon 6 plans: Basic is ${usd(PLAN_FACTS.basic.monthlyUsd)}/mo, Pro is ${usd(pro.monthlyUsd)}/mo, Elite ${usd(elite.monthlyUsd)}/mo and Champion ${usd(champion.monthlyUsd)}/mo. Compare AI VOD reviews, the desktop coach and live sessions.`,
     ),
   },
   '/about': {

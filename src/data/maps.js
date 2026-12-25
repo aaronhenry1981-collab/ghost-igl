@@ -61,7 +61,7 @@ const MAPS = [
   {
     id: 'coastline',
     name: 'Coastline',
-    rankedPool: false,
+    rankedPool: true,
     freeSample: true, // free/anon taste map — see full free-tier content here
     sites: [
       { id: 'hookah-billiards', name: 'Hookah Lounge / Billiards Room', floor: '2F' },
@@ -231,7 +231,7 @@ const MAPS = [
     // Bedrooms, Mechanic Shop/Kitchen.
     id: 'outback',
     name: 'Outback',
-    rankedPool: false,
+    rankedPool: true,
     sites: [
       { id: 'laundry-piano', name: 'Laundry / Piano', floor: '2F' },
       { id: 'party-office', name: 'Party / Office', floor: '2F' },
@@ -279,7 +279,7 @@ const MAPS = [
   {
     id: 'theme-park',
     name: 'Theme Park',
-    rankedPool: true,
+    rankedPool: false,
     sites: [
       { id: 'throne-room', name: 'Throne Room / Armory', floor: '1F' },
       { id: 'lab', name: 'Lab / Storage', floor: '1F' },

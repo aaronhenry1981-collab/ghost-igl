@@ -94,7 +94,7 @@ export default function WelcomeModal() {
         ? `Welcome to Elite.`
         : isPro
         ? `Welcome to Pro.`
-        : `Welcome to Recon 6.`,
+        : plan === 'basic' ? 'Welcome to Basic.' : 'Welcome to Recon 6.',
       body: isAdmin
         ? `You have full access to everything plus the admin dashboard. Users, announcements, and backfills live at /admin.`
         : isChampion
@@ -103,7 +103,9 @@ export default function WelcomeModal() {
         ? `You have the full self-service stack — 10-image VOD sessions, Champion-level strategies, recurring-mistake reports, and the PC Live Coach beta.`
         : isPro
         ? `You've unlocked the round-by-round VOD breakdowns, ban targets, and the read on what the enemy is most likely to do. Most of the site is now open to you.`
-        : `You're on the free tier — the ${FREE_MAP_NAMES} round plans are fully open, plus the public map guides. Upgrade anytime to unlock every map and start reviewing your own matches.`,
+        : plan === 'basic'
+        ? 'Your membership includes one personal screenshot review each month. Open Round Review to get your next drill.'
+        : `Your free preview includes the ${FREE_MAP_NAMES} round plans and the public map guides. Upgrade anytime to unlock every map and start reviewing your own matches.`,
     },
   ]
 

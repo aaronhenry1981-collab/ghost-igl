@@ -139,6 +139,7 @@ function effectivePlan(sub) {
 }
 
 function getMonthlyLimit(plan, tierScope) {
+  if (plan === 'basic') return 1
   if (plan === 'champion') {
     return tierScope === 'all_access' ? VOD_CHAMPION_ALL_LIMIT : VOD_CHAMPION_LIMIT
   }
@@ -219,6 +220,12 @@ function buildGameContextSlice(gameId, userContext) {
   lines.push(`GAME: ${meta.name} (${meta.short})`)
   if (gameId === 'r6' && ctx.current_patch) {
     lines.push(`CURRENT PATCH FACTS (authoritative; prefer these over model memory):\n${JSON.stringify(ctx.current_patch, null, 2)}`)
+  }
+  if (gameId === 'r6' && ctx.official_equipment && userContext?.operator) {
+    const fold = value => String(value).normalize('NFKD').replace(/\p{Diacritic}/gu, '').replace(/ø/gi, 'o').toLowerCase()
+    const roster = ctx.official_equipment.operators || {}
+    const name = Object.keys(roster).find(key => fold(key) === fold(userContext.operator))
+    if (name) lines.push('Available equipment for ' + name + ' (Ubisoft, ' + ctx.official_equipment.verifiedOn + '): ' + JSON.stringify(roster[name]) + '. Availability does not establish what this player equipped.')
   }
   if (gameMeta?.tagline) lines.push(`MODE: ${gameMeta.tagline}`)
   if (gameMeta?.sides && typeof gameMeta.sides === 'object') {
@@ -459,7 +466,7 @@ export async function handler(event) {
     activeSub = await getActiveSub(email, payload.sub)
     const activePlan = effectivePlan(activeSub)
     if (activeSub && (activeSub.status === 'active' || activeSub.status === 'trialing')
-        && ['pro', 'elite', 'champion'].includes(activePlan)) {
+        && ['basic', 'pro', 'elite', 'champion'].includes(activePlan)) {
       tier = activePlan
       tierScope = activeSub.tier_scope || 'single'
       // DELIBERATE: `trial` is the no-card 3-session-lifetime trial flag. A
@@ -535,7 +542,7 @@ export async function handler(event) {
   if (analysisType === 'rank_snapshot' && (gameId !== 'r6' || images.length !== 1)) {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Rank import requires exactly one Rainbow Six screenshot.' }) }
   }
-  const maxImages = tier === 'pro' ? PRO_MAX_IMAGES : ELITE_MAX_IMAGES
+  const maxImages = tier === 'basic' ? 1 : tier === 'pro' ? PRO_MAX_IMAGES : ELITE_MAX_IMAGES
   if (images.length > maxImages) {
     return { statusCode: 400, headers, body: JSON.stringify({ error: `Max ${maxImages} images per session on ${tier} tier — got ${images.length}` }) }
   }
@@ -764,7 +771,7 @@ async function getActiveSub(email, subject) {
   // trial the customer had just paid for — the same defect that had a real
   // subscriber re-buying Champion four times on 2026-07-29 and still being shown
   // Pro. VOD quota is tiered, so picking the wrong row shortchanges him twice.
-  const RANK = { champion: 4, elite: 3, pro: 2, free: 1 }
+  const RANK = { champion: 4, elite: 3, pro: 2, basic: 1, free: 0 }
   const now = Date.now()
   const live = items.filter((s) => {
     if (s.status !== 'active' && s.status !== 'trialing') return false
@@ -940,7 +947,7 @@ async function callBedrock(gameId, images, userContext, tier, deadline = Date.no
 
   const input = {
     anthropic_version: 'bedrock-2023-05-31',
-    max_tokens: tier === 'pro' ? 1400 : 2400,
+    max_tokens: ['basic', 'pro'].includes(tier) ? 1400 : 2400,
     temperature: 0.2,
     system: buildSystemPrompt(gameId, userContext),
     messages: [{ role: 'user', content }],
@@ -955,7 +962,7 @@ async function callBedrock(gameId, images, userContext, tier, deadline = Date.no
   // data to the UI. It receives no images or secrets, only the model output.
   const repairInput = {
     anthropic_version: 'bedrock-2023-05-31',
-    max_tokens: tier === 'pro' ? 1400 : 2400,
+    max_tokens: ['basic', 'pro'].includes(tier) ? 1400 : 2400,
     temperature: 0,
     system: `Repair the candidate into strict JSON matching this schema. Preserve supported observations; do not add facts. Return JSON only.\n${GROUNDING_RULES}\nSupplied context: ${JSON.stringify(userContext)}\n${RESPONSE_SCHEMA}`,
     messages: [{ role: 'user', content: [{ type: 'text', text: `Validation errors:\n- ${validationErrors.join('\n- ')}\n\nCandidate:\n${text.slice(0, 14000)}` }] }],

@@ -19,12 +19,14 @@ import { createHash } from 'node:crypto'
 // live-coaching Champion membership is its own price. reconcile.test.mjs
 // fails if these lists drift from the webhook's.
 export const WEBHOOK_PRO_PRICE_IDS = Object.freeze([
+  'price_1UqREUJNddvjgWcgSPPPUCMI',
   'price_1TPtOKJNddvjgWcg47I16AQp',
   'price_1TLEtrJNddvjgWcg9iTWJoLS',
   'price_1TVUcxJNddvjgWcgBImnUKZe',
   'price_1TVUd3JNddvjgWcgShz9Ndg5',
 ])
 export const WEBHOOK_ELITE_PRICE_IDS = Object.freeze([
+  'price_1UqREVJNddvjgWcgnubdPiBJ',
   'price_1TLEtsJNddvjgWcgYcmiNmW7',
   'price_1TPtOYJNddvjgWcgfEWjzGnp',
   'price_1TVUd0JNddvjgWcgIPWakA3S',
@@ -34,9 +36,10 @@ export const DEFAULT_CHAMPION_MEMBERSHIP_PRICE_ID = 'price_1TzrjiJNddvjgWcgw1DYS
 
 export function planFromPrice(priceId, env = {}) {
   if (!priceId) return null
-  const pro = [env.STRIPE_PRO_PRICE_ID, env.STRIPE_PRO_FOUNDING_PRICE_ID, env.STRIPE_PRO_ALL_ACCESS_PRICE_ID, env.STRIPE_PRO_ALL_ACCESS_ANNUAL_PRICE_ID, ...WEBHOOK_PRO_PRICE_IDS].filter(Boolean)
-  const elite = [env.STRIPE_CHAMPION_PRICE_ID, env.STRIPE_CHAMPION_FOUNDING_PRICE_ID, env.STRIPE_CHAMPION_REGULAR_PRICE_ID, env.STRIPE_CHAMPION_ALL_ACCESS_PRICE_ID, env.STRIPE_CHAMPION_ALL_ACCESS_ANNUAL_PRICE_ID, ...WEBHOOK_ELITE_PRICE_IDS].filter(Boolean)
-  const champion = [env.STRIPE_CHAMPION_MEMBERSHIP_PRICE_ID || DEFAULT_CHAMPION_MEMBERSHIP_PRICE_ID]
+  const pro = [env.RECON_V2_PRO_PRICE_ID, env.STRIPE_PRO_PRICE_ID, env.STRIPE_PRO_FOUNDING_PRICE_ID, env.STRIPE_PRO_ALL_ACCESS_PRICE_ID, env.STRIPE_PRO_ALL_ACCESS_ANNUAL_PRICE_ID, ...WEBHOOK_PRO_PRICE_IDS].filter(Boolean)
+  const elite = [env.RECON_V2_ELITE_PRICE_ID, env.STRIPE_CHAMPION_PRICE_ID, env.STRIPE_CHAMPION_FOUNDING_PRICE_ID, env.STRIPE_CHAMPION_REGULAR_PRICE_ID, env.STRIPE_CHAMPION_ALL_ACCESS_PRICE_ID, env.STRIPE_CHAMPION_ALL_ACCESS_ANNUAL_PRICE_ID, ...WEBHOOK_ELITE_PRICE_IDS].filter(Boolean)
+  const champion = [env.RECON_V2_CHAMPION_PRICE_ID, 'price_1UqREVJNddvjgWcg0eHRdWKH', env.STRIPE_CHAMPION_MEMBERSHIP_PRICE_ID || DEFAULT_CHAMPION_MEMBERSHIP_PRICE_ID]
+  if (priceId === 'price_1UqRGoJNddvjgWcg7SDZvRQ1' || priceId === env.RECON_V2_BASIC_PRICE_ID) return 'basic'
   if (pro.includes(priceId)) return 'pro'
   if (elite.includes(priceId)) return 'elite'
   if (champion.includes(priceId)) return 'champion'

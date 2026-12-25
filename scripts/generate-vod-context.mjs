@@ -7,7 +7,7 @@
 // Output: lambda/vod/r6-context.json
 // Run: node scripts/generate-vod-context.mjs
 
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { verifiedFor } from '../src/data/verified-callouts.js'
@@ -45,6 +45,7 @@ const ctx = {
     released: CURRENT_R6_SEASON.patchDate,
     verified_on: CURRENT_R6_SEASON.verifiedOn,
     source: CURRENT_R6_SEASON.patchNotesUrl,
+    ranked_playlists: CURRENT_R6_SEASON.rankedPlaylists,
     balance_changes: CURRENT_R6_SEASON.balanceChanges.map((c) => ({ operators: [...c.operators], item: c.item, change: c.summary })),
     noor_horus_lance_fixes: [...CURRENT_R6_SEASON.noorFixes],
     guidance: 'Use these numbers when a round depends on them. The Noor lines describe fixed bugs: never suggest one as a tactic or counterplay.',
@@ -108,7 +109,15 @@ for (const [name, data] of Object.entries(opIndex)) {
   }
 }
 
-writeFileSync(OUT, JSON.stringify(ctx, null, 2))
+// The reviewed equipment file is a private deployment input. Only add it to a private output.
+if (process.env.R6_EQUIPMENT_SNAPSHOT && process.env.R6_PRIVATE_CONTEXT_OUT) {
+  const equipment = JSON.parse(readFileSync(process.env.R6_EQUIPMENT_SNAPSHOT, 'utf8'))
+  if (!equipment.verifiedOn || !equipment.operators) throw new Error('Incomplete equipment snapshot')
+  ctx.official_equipment = equipment
+  writeFileSync(process.env.R6_PRIVATE_CONTEXT_OUT, JSON.stringify(ctx, null, 2))
+} else {
+  writeFileSync(OUT, JSON.stringify(ctx, null, 2))
+}
 const size = JSON.stringify(ctx).length
 console.log(`✓ Wrote ${OUT} (${(size/1024).toFixed(1)} KB)`)
 console.log(`  Maps: ${Object.keys(ctx.maps).length}`)

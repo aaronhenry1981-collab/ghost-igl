@@ -26,6 +26,8 @@ test('price mapping mirrors the webhook exactly (legacy "Champion" prices are El
   assert.equal(planFromPrice(ELITE), 'elite')
   assert.equal(planFromPrice('price_env_legacy', { STRIPE_CHAMPION_PRICE_ID: 'price_env_legacy' }), 'elite', 'the old backfill called these champion')
   assert.equal(planFromPrice(CHAMP), 'champion')
+  assert.equal(planFromPrice('price_1UqREVJNddvjgWcg0eHRdWKH'), 'champion')
+  assert.equal(planFromPrice('price_1UqRGoJNddvjgWcg7SDZvRQ1'), 'basic')
   assert.equal(planFromPrice('price_unknown'), null)
 })
 

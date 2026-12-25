@@ -18,19 +18,24 @@
 // answer for access and surface the disagreement as a diagnostic instead of
 // silently "fixing" a customer's entitlement.
 
-export const PLAN_RANK = Object.freeze({ free: 0, pro: 1, elite: 2, champion: 3 })
+export const PLAN_RANK = Object.freeze({ free: 0, basic: 0.5, pro: 1, elite: 2, champion: 3 })
 
 export const PLAN_LABEL = Object.freeze({
-  free: 'Basic',
+  free: 'Free preview',
+  basic: 'Basic',
   pro: 'Pro',
   elite: 'Elite',
   champion: 'Champion',
 })
 
-export const PAID_PLANS = Object.freeze(['pro', 'elite', 'champion'])
+export const PAID_PLANS = Object.freeze(['basic', 'pro', 'elite', 'champion'])
 
 // Known live Stripe prices. `amount` is in whole dollars per `interval`.
 export const PRICE_CATALOG = Object.freeze({
+  price_1UqRGoJNddvjgWcg7SDZvRQ1: { plan: 'basic', amount: 1.99, interval: 'month', scope: 'single', name: 'Basic' },
+  price_1UqREUJNddvjgWcgSPPPUCMI: { plan: 'pro', amount: 4.99, interval: 'month', scope: 'single', name: 'Pro' },
+  price_1UqREVJNddvjgWcgnubdPiBJ: { plan: 'elite', amount: 9.99, interval: 'month', scope: 'single', name: 'Elite' },
+  price_1UqREVJNddvjgWcg0eHRdWKH: { plan: 'champion', amount: 19.99, interval: 'month', scope: 'single', name: 'Champion' },
   price_1TPtOKJNddvjgWcg47I16AQp: { plan: 'pro', amount: 9, interval: 'month', scope: 'single', name: 'Pro (founding rate)' },
   price_1TLEtrJNddvjgWcg9iTWJoLS: { plan: 'pro', amount: 12, interval: 'month', scope: 'single', name: 'Pro' },
   price_1TVUcxJNddvjgWcgBImnUKZe: { plan: 'pro', amount: 19, interval: 'month', scope: 'all_access', name: 'Pro All-Access (legacy)' },
@@ -47,6 +52,7 @@ export const PRICE_CATALOG = Object.freeze({
 // than the upload endpoint enforces.
 export const DEFAULT_VOD_LIMITS = Object.freeze({
   trial: 3,
+  basic: 1,
   pro: 20,
   pro_all_access: 30,
   elite: 60,
@@ -60,13 +66,14 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 // What each plan genuinely includes. Only list things that ship today.
 export const PLAN_FEATURES = Object.freeze({
+  basic: ['One screenshot review per month and a saved drill'],
   free: ['Free sample maps and round plans', 'Operator catalog', 'Road to Champion checklist'],
   pro: ['Every ranked map and site plan', 'Match prep and ban recommendations', 'AI VOD review'],
   elite: ['Everything in Pro', 'Premium tactics and verified setups', 'Larger VOD review allowance'],
   champion: ['Everything in Elite', 'Two live 1:1 coaching sessions with Aaron each month'],
 })
 
-export const COACHING_SESSIONS_PER_MONTH = Object.freeze({ free: 0, pro: 0, elite: 0, champion: 2 })
+export const COACHING_SESSIONS_PER_MONTH = Object.freeze({ free: 0, basic: 0, pro: 0, elite: 0, champion: 2 })
 
 // Audit P0-3 (closed 2026-09-29): the coaching page sends the member's
 // sign-in token, so a signed-in member with an included session books it

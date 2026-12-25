@@ -297,7 +297,7 @@ export async function handler(event) {
 }
 
 // Rank order for picking between several live rows on one email. Higher wins.
-const PLAN_RANK = { champion: 4, elite: 3, pro: 2, free: 1 }
+const PLAN_RANK = { champion: 4, elite: 3, pro: 2, basic: 1, free: 0 }
 
 // Pick the BEST live subscription row for an email, not the first one found.
 //
@@ -638,6 +638,7 @@ function computeVodUsage(sub, plan, tierScope) {
   let limit = 0
   if (plan === 'champion') limit = tierScope === 'all_access' ? VOD_CHAMPION_ALL_LIMIT : VOD_CHAMPION_LIMIT
   else if (plan === 'elite') limit = tierScope === 'all_access' ? VOD_ELITE_ALL_LIMIT : VOD_ELITE_LIMIT
+  else if (plan === 'basic') limit = 1
   else if (plan === 'pro') limit = tierScope === 'all_access' ? VOD_PRO_ALL_LIMIT : VOD_PRO_LIMIT
   return {
     used, limit, remaining: Math.max(0, limit - used),
@@ -1147,6 +1148,11 @@ async function postBillingPortal(email, headers) {
     customer: sub.stripe_customer_id,
     return_url: PORTAL_RETURN_URL,
   })
+  const offer = resolveMembershipOffer(sub.plan)
+  if (offer && sub.price_id === offer.priceId) {
+    const membershipPortal = process.env.RECON_V2_PORTAL_CONFIG_ID || (/^[rs]k_live_/.test(STRIPE_SECRET) ? 'bpc_1UqRPbJNddvjgWcg5J9fzTVn' : null)
+    if (membershipPortal) form.set('configuration', membershipPortal)
+  }
   const r = await fetch('https://api.stripe.com/v1/billing_portal/sessions', {
     method: 'POST',
     headers: {
@@ -1238,7 +1244,7 @@ async function postMembershipCheckout(email, bodyJson, headers, payload) {
   try { body = JSON.parse(bodyJson || '{}') } catch { /* invalid tier is handled below */ }
   const offer = resolveMembershipOffer(body.tier)
   if (!offer?.priceId) {
-    return { statusCode: 400, headers, body: JSON.stringify({ error: 'Choose Pro, Elite, or Champion.' }) }
+    return { statusCode: 400, headers, body: JSON.stringify({ error: 'Choose Basic, Pro, Elite, or Champion.' }) }
   }
 
   const existing = await getActiveSub(email)
@@ -1249,15 +1255,17 @@ async function postMembershipCheckout(email, bodyJson, headers, payload) {
   }
 
   const customer = await findCanonicalStripeCustomer(email, payload.sub)
+  const attemptKey = membershipIdempotencyKey(payload.sub, offer.tier)
   const form = new URLSearchParams({
     mode: 'subscription',
     'line_items[0][price]': offer.priceId,
+    'automatic_tax[enabled]': 'true',
     'line_items[0][quantity]': '1',
     client_reference_id: payload.sub,
     success_url: `${SITE_URL}/account?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${SITE_URL}/?checkout=cancelled`,
+    cancel_url: `${SITE_URL}/pricing?checkout=cancelled`,
     payment_method_collection: 'always',
-    integration_identifier: membershipIntegrationIdentifier(),
+    integration_identifier: membershipIntegrationIdentifier(attemptKey),
     'metadata[kind]': 'recon6_membership',
     'metadata[email]': email,
     'metadata[cognito_sub]': payload.sub,
@@ -1269,6 +1277,7 @@ async function postMembershipCheckout(email, bodyJson, headers, payload) {
   })
   if (offer.trialDays > 0) form.set('subscription_data[trial_period_days]', String(offer.trialDays))
   attachCustomer(form, customer, email)
+  if (form.has('customer')) form.set('customer_update[address]', 'auto')
 
   const response = await fetch('https://api.stripe.com/v1/checkout/sessions', {
     method: 'POST',
@@ -1276,7 +1285,7 @@ async function postMembershipCheckout(email, bodyJson, headers, payload) {
       Authorization: `Bearer ${STRIPE_SECRET}`,
       'Content-Type': 'application/x-www-form-urlencoded',
       'Stripe-Version': STRIPE_API_VERSION,
-      'Idempotency-Key': membershipIdempotencyKey(payload.sub, offer.tier),
+      'Idempotency-Key': attemptKey,
     },
     body: form,
   })

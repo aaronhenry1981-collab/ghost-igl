@@ -226,6 +226,7 @@ export default function BeginnerGuidePage() {
         <div className="beginner-guide-section-head">
           <span className="beginner-guide-kicker">Current Ranked 3.0 ladder</span>
           <h2>Copper V through Champion I—every division shown.</h2>
+          <p>Ranked opens at clearance level {CURRENT_R6_SEASON.rankedPlaylists.clearanceLevel}. Solo/Duo and Flex track separate ranks. Reaching Champion in either queue unlocks Legend Division. <a href={CURRENT_R6_SEASON.rankedPlaylists.source}>Ubisoft Ranked guide</a></p>
           <p>Current as of {CURRENT_R6_SEASON.rankedVerifiedOn}. The workbook explains what to practice at each stage without promising a rank result.</p>
         </div>
         <div className="beginner-rank-grid" aria-label="Rainbow Six Ranked 3.0 divisions">
