@@ -68,7 +68,7 @@ Parameters:
     Description: Champion plan price in cents (used for MRR calculation)
   VodModelId:
     Type: String
-    Default: us.anthropic.claude-sonnet-5-6
+    Default: us.amazon.nova-pro-v1:0
     Description: Bedrock model ID used for VOD screenshot analysis
   DiscordPublicKey:
     Type: String
