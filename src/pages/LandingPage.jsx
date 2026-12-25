@@ -355,7 +355,7 @@ export default function LandingPage() {
   // then returns here. Resume the server-owned Checkout Session exactly once.
   useEffect(() => {
     const tier = searchParams.get('checkout')
-    if (!user || checkoutResumeRef.current || !['pro', 'elite', 'champion'].includes(tier)) return
+    if (!user || checkoutResumeRef.current || !['basic', 'pro', 'elite', 'champion'].includes(tier)) return
     checkoutResumeRef.current = true
     const next = new URLSearchParams(searchParams)
     next.delete('checkout')

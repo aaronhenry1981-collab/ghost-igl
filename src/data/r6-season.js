@@ -42,27 +42,37 @@ export const Y11S31_NOOR_FIXES = Object.freeze([
   "The flame effect now plays when the top of an opponent's shield is hit by a Horus Lance while in the prone position.",
 ])
 
+export const Y11S41_PATCH_NOTES_URL = 'https://www.ubisoft.com/en-gb/game/rainbow-six/siege/news-updates/1nbdKLg2LMwkBmEtiWcQMr/y11s41-patch-notes'
+export const Y11S41_BALANCE_CHANGES = Object.freeze([
+  Object.freeze({"id":"osa-talon-count","kind":"gadget","operators":["Osa"],"item":"Talon-8 Shield","stat":"count","before":"2","after":"3","summary":"Osa now carries three Talon-8 Shields."}),
+  Object.freeze({"id":"flores-drone-acceleration","kind":"gadget","operators":["Flores"],"item":"RCE-Ratero Charge","stat":"time to maximum speed","before":"11 seconds","after":"2.2 seconds","summary":"The drone reaches top speed after 2.2 seconds."}),
+  Object.freeze({"id":"flores-drone-environment","kind":"gadget","operators":["Flores"],"item":"RCE-Ratero Charge","stat":"environment range","before":"3 m","after":"4 m","summary":"The in-game environmental destruction radius is now 4 metres."}),
+  Object.freeze({"id":"flores-drone-damage","kind":"gadget","operators":["Flores"],"item":"RCE-Ratero Charge","stat":"damage range","before":"1.5 m","after":"2 m","summary":"The in-game damage radius is now 2 metres."}),
+  Object.freeze({"id":"thorn-secondary","kind":"gadget","operators":["Thorn"],"item":"Secondary gadget","stat":"equipment option","before":"Barbed Wire","after":"Observation Blocker","summary":"Thorn can equip an Observation Blocker in the slot formerly used by Barbed Wire."}),
+])
+
 export const CURRENT_R6_SEASON = Object.freeze({
-  code: 'Y11S3.1',
-  season: 'Y11S3',
-  name: 'Operation Split Fire',
-  label: 'Y11S3.1 Operation Split Fire',
-  patchDate: '2026-09-22',
-  patchDateLabel: 'September 22, 2026',
-  verifiedOn: '2026-09-25',
-  // The rank ladder and map index were last verified on 2026-08-23 and are
-  // carried over unchanged (no official change in the Y11S3.1 notes). Keep
-  // that date wherever the ladder is displayed.
+  code: 'Y11S4.1',
+  season: 'Y11S4',
+  name: 'Operation Vital Signal',
+  label: 'Y11S4.1 Operation Vital Signal',
+  patchDate: '2026-12-15',
+  patchDateLabel: 'December 15, 2026',
+  verifiedOn: '2026-12-25',
+  // Date of the separate review of the ladder's individual divisions.
   rankedVerifiedOn: '2026-08-23',
-  // The Ranked map pool was re-verified on 2026-09-28 against the official
-  // map index's "Operation Split Fire - Playlists" data (mapIndexUrl: each
-  // map's `playlists` list, 14 tagged "ranked"). maps.js `rankedPool` must
-  // match it (src/data/ranked-pool.test.mjs).
-  rankedPoolVerifiedOn: '2026-09-28',
-  reviewDue: '2026-10-20',
-  sourceUrl: Y11S31_PATCH_NOTES_URL,
-  patchNotesUrl: Y11S31_PATCH_NOTES_URL,
-  seasonUrl: 'https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/seasons/splitfire',
+  rankedPlaylists: Object.freeze({
+    clearanceLevel: 30,
+    queues: Object.freeze(['Solo/Duo', 'Flex']),
+    independentRanks: true,
+    source: 'https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/374ks7gA7HjpWypiMzxzWp/dev-blog-ranked-soloduo-and-ranked-flex',
+  }),
+  // Each map detail page lists its Operation Vital Signal playlists.
+  rankedPoolVerifiedOn: '2026-12-25',
+  reviewDue: '2027-01-08',
+  sourceUrl: Y11S41_PATCH_NOTES_URL,
+  patchNotesUrl: Y11S41_PATCH_NOTES_URL,
+  seasonUrl: 'https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/seasons/vitalsignal',
   mapIndexUrl: 'https://www.ubisoft.com/en-us/game/rainbow-six/siege/game-info/maps',
   officialMapIndexCount: 27,
   strategyCoverageExclusions: Object.freeze([
@@ -75,6 +85,7 @@ export const CURRENT_R6_SEASON = Object.freeze({
     'calypso-casino',
     'chalet',
     'clubhouse',
+    'coastline',
     'consulate',
     'fortress',
     'kafe',
@@ -82,16 +93,16 @@ export const CURRENT_R6_SEASON = Object.freeze({
     'lair',
     'nighthaven',
     'oregon',
-    'theme-park',
+    'outback',
     'villa',
   ]),
-  balanceChanges: Y11S31_BALANCE_CHANGES,
+  balanceChanges: Y11S41_BALANCE_CHANGES,
   noorFixes: Y11S31_NOOR_FIXES,
 })
 
 // Every Y11S3.1 change that touches an operator's own gadget or weapon.
 export function balanceChangesFor(operatorName) {
-  return Y11S31_BALANCE_CHANGES.filter((change) => change.operators.includes(operatorName))
+  return Y11S41_BALANCE_CHANGES.filter((change) => change.operators.includes(operatorName))
 }
 
 // No next season has been reviewed yet. Surfaces must not show a countdown or

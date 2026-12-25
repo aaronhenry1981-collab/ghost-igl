@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 import MAPS from '../src/data/maps.js'
 import STRATS from '../src/data/strats.js'
 import { metaForPath } from '../src/config/routeMeta.js'
-import { CURRENT_R6_SEASON, balanceChangesFor } from '../src/data/r6-season.js'
+import { CURRENT_R6_SEASON, balanceChangesFor, Y11S31_BALANCE_CHANGES, Y11S31_PATCH_NOTES_URL } from '../src/data/r6-season.js'
 import {
   ARTICLE_CSS, TEMPLATE_REVISED, articleSchema, bylineHtml, figureHtml, firstPublished, fitDescription,
   footerHtml, navHtml, officialLinksSentence, operatorRefs,
@@ -57,7 +57,7 @@ const OP_DATA = {
   Thatcher: {
     side: 'attack', role: 'Support / Hard Breach Enabler', gadget: 'EMP Grenade',
     gadgetDesc: 'Three EMP grenades that disable all electronics in a wide radius for ~9 seconds — including Bandit/Kaid batteries, Mute jammers, Mira windows, ADS, Maestro Evil Eyes.',
-    primary: 'AR33 / L85A2 / M590A1', secondary: '5.7 USG / 1911 TACOPS', secondaryGadget: 'Frag Grenades / Breach Charge', speed: '2-speed / 2-armor',
+    primary: 'AR33 / L85A2 / M590A1 / PMR90A2', secondary: 'P226 Mk 25', secondaryGadget: 'Breach Charge / Claymore', speed: '2-speed / 2-armor',
     intro: 'Thatcher is the cornerstone of any coordinated R6 attack. His EMP grenades disable every electronic gadget in their radius for ~9 seconds, opening a window where Thermite or Hibana can place charges on reinforced walls without Bandit or Kaid trick interference. He\'s banned in 80%+ of Plat+ matches for a reason.',
     strengths: ['Globally disables electronics — Bandits, Kaids, Mutes, Maestros, Echoes, Miras, ADSes all cleared in one EMP', 'EMP throws over walls and through soft surfaces — easier than line-of-sight gadgets', 'Three charges = three windows of breach safety per round', 'Forces defenders to bring Mute or duplicate anti-breach to compensate'],
     counterPicks: ['Mute (jammers block EMP throw if placed properly)', 'Kaid (Electroclaws on hatches force vertical EMP play)'],
@@ -67,7 +67,7 @@ const OP_DATA = {
   Ace: {
     side: 'attack', role: 'Hard Breach', gadget: 'S.E.L.M.A. Aqua Breacher',
     gadgetDesc: 'Three S.E.L.M.A. devices that stick to reinforced walls and detonate in a self-extending sequence, opening a 1x2-meter hole. Cannot be denied by Bandit batteries (too far from the wall surface), only by Mute jammers.',
-    primary: 'AK-12 / M1014', secondary: 'P9', secondaryGadget: 'Smoke Grenade / Breach Charge', speed: '2-speed / 2-armor',
+    primary: 'AK-12 / M1014', secondary: 'P9', secondaryGadget: 'Stun Grenade / Claymore', speed: '2-speed / 2-armor',
     intro: 'Ace is the Plat+ default hard breacher when Thermite and Hibana are banned. His S.E.L.M.A. devices open reinforced walls without needing line-of-sight to the entire wall section, making him better than Thermite on wall types where Thermite can\'t place flush.',
     strengths: ['Three S.E.L.M.A. charges per round — three breach windows', 'Bandit batteries can\'t directly counter S.E.L.M.A. (the device extends away from the wall surface)', 'Strong primary AR (AK-12) for entry frag', 'Smoke secondary gadget enables post-plant lineups'],
     counterPicks: ['Mute (jammers prevent S.E.L.M.A. detonation)', 'Kaid (Electroclaws on hatches limit Ace\'s flexibility)'],
@@ -77,7 +77,7 @@ const OP_DATA = {
   Thermite: {
     side: 'attack', role: 'Hard Breach', gadget: 'Brimstone BC-3 Exothermic Charge',
     gadgetDesc: 'Two Exothermic Charges that open large 2x2-meter holes in reinforced walls. Requires direct placement on the wall surface, making it counterable by Bandit/Kaid electricity.',
-    primary: '556xi / M1014', secondary: 'M45 MEUSOC / 5.7 USG', secondaryGadget: 'Smoke Grenade / Stun Grenade', speed: '2-speed / 2-armor',
+    primary: '556xi / M1014', secondary: '5.7 USG / M45 MEUSOC / ITA12S', secondaryGadget: 'Smoke Grenade / Stun Grenade', speed: '2-speed / 2-armor',
     intro: 'Thermite is the original R6 hard breacher and still a Plat+ staple. His Exothermic Charges open the largest holes of any breacher — 2x2 meters — perfect for full-team executions. The catch: Bandit batteries and Kaid Electroclaws disable his charges before detonation, so Thermite is functionally inseparable from Thatcher.',
     strengths: ['Largest breach hole in the game (2x2 meters)', 'Two charges enable double-breach setups (front wall + rotation wall)', 'Strong primary AR (556xi)', 'Smoke secondary enables post-plant'],
     counterPicks: ['Bandit (batteries trick the charge)', 'Kaid (Electroclaws have wider range)', 'Mute (jammer prevents activation)'],
@@ -87,7 +87,7 @@ const OP_DATA = {
   Hibana: {
     side: 'attack', role: 'Hard Breach', gadget: 'X-KAIROS Pellet Launcher',
     gadgetDesc: 'Six X-KAIROS pellets in three 2-pellet shots that pierce reinforced walls and create small holes. Activates after a 4-second timer.',
-    primary: 'TYPE-89 / SUPERNOVA', secondary: 'BEARING 9 / P229', secondaryGadget: 'Smoke Grenade / Stun Grenade', speed: '3-speed / 1-armor',
+    primary: 'SuperNova / Type-89 / PMR90A2', secondary: 'Bearing 9 / P229', secondaryGadget: 'Breach Charge / Stun Grenade / Claymore', speed: '3-speed / 1-armor',
     intro: 'Hibana is the speedier alternative to Thermite. Her X-KAIROS pellets pierce reinforced walls without needing flush placement, and the 4-second timer (vs Thermite\'s 5) gives slightly faster execs. Smaller hole means tighter executions but better for vertical breach setups.',
     strengths: ['3-speed mobility for fast peeks during exec', '4-second activation (faster than Thermite)', 'Pellets pierce walls without flush placement — works on awkward surfaces', 'Smoke / stun secondary enables varied utility'],
     counterPicks: ['Bandit (batteries trick pellets)', 'Kaid (wider Electroclaw range)', 'Mute (jammers block pellets)'],
@@ -97,7 +97,7 @@ const OP_DATA = {
   Maverick: {
     side: 'attack', role: 'Soft / Silent Hard Breach', gadget: 'Suri Blowtorch',
     gadgetDesc: 'A blowtorch that silently cuts through reinforced walls, creating either murder holes (peek angles) or full breach paths. Cannot be denied by Bandit batteries — they don\'t affect the blowtorch.',
-    primary: 'M4 / AR-15.50', secondary: 'M1911', secondaryGadget: 'Frag Grenades / Smoke Grenade', speed: '3-speed / 1-armor',
+    primary: 'AR-15.50 / M4', secondary: '1911 TACOPS / C75 Auto / Reaper MK2', secondaryGadget: 'Claymore / Stun Grenade / Frag Grenade', speed: '3-speed / 1-armor',
     intro: 'Maverick is the only operator who can silently breach reinforced walls without electronic counter-play. His blowtorch cuts at near-silent volume and bypasses Bandit / Kaid entirely. Banned in 60%+ of Plat+ matches because of his uncounterable utility.',
     strengths: ['Bypasses Bandit/Kaid entirely — no battery trick possible', 'Near-silent breach (defenders can\'t hear from far away)', 'Creates custom hole sizes — small murder hole or full breach', 'Frag secondary gadget for direct kills'],
     counterPicks: ['Mute (jammers don\'t block blowtorch but make Maverick noisier)', 'Aruni (Surya gates require breaking before Maverick can blowtorch through)'],
@@ -107,7 +107,7 @@ const OP_DATA = {
   Sledge: {
     side: 'attack', role: 'Vertical Play / Soft Breach', gadget: 'Tactical Breaching Hammer',
     gadgetDesc: 'A breaching hammer that breaks soft walls and floors up close. Each swing takes 0.8 seconds as of Y11S3.1 (was 1 second). 25 charges per round — effectively unlimited.',
-    primary: 'L85A2 / M590A1', secondary: 'P226 MK 25', secondaryGadget: 'Frag Grenades / Stun Grenade', speed: '2-speed / 2-armor',
+    primary: 'L85A2 / M590A1', secondary: 'P226 Mk 25 / Reaper MK2', secondaryGadget: 'Frag Grenade / Stun Grenade / Impact EMP Grenade', speed: '2-speed / 2-armor',
     intro: 'Sledge is the king of vertical play. His breaching hammer creates instant soft floor / wall holes for vertical drops, murder holes, and custom angles. Banned in 50%+ of Coastline / Skyscraper / Chalet matches because of his vertical destruction.',
     strengths: ['Unlimited soft breach charges (25 hammer hits)', 'Silent breach — defenders don\'t hear hammer like they hear breach charges', 'Frag secondary gadget for direct kills through soft walls', 'Strong AR (L85A2) for entry frag'],
     counterPicks: ['Mute (jammers don\'t block hammer but Sledge can\'t hatch through Mute-protected hatches if reinforced)', 'Maestro (Evil Eye on the floor below catches Sledge through soft floor)'],
@@ -117,7 +117,7 @@ const OP_DATA = {
   Buck: {
     side: 'attack', role: 'Vertical Play / Soft Breach', gadget: 'Skeleton Key',
     gadgetDesc: 'An under-barrel shotgun (Skeleton Key) attached to his primary — destroys soft walls/floors and damages defenders at close range.',
-    primary: 'C8-SFW / CAMRS', secondary: 'MK1 9MM', secondaryGadget: 'Frag Grenades / Stun Grenade', speed: '2-speed / 2-armor',
+    primary: 'C8-SFW / CAMRS', secondary: 'Mk1 9mm', secondaryGadget: 'Stun Grenade / Claymore', speed: '2-speed / 2-armor',
     intro: 'Buck is Sledge\'s long-range counterpart. His Skeleton Key shotgun creates soft breach holes from distance and works as a secondary kill-weapon. Strong on big maps with vertical play (Coastline, Skyscraper, Chalet).',
     strengths: ['Skeleton Key creates breach holes at distance (no need to be at the wall)', 'Camrs is a strong DMR for long-range picks', 'Frag secondary for direct kills', 'Works on both soft walls AND soft floors'],
     counterPicks: ['Mute (limits floor breach above protected hatches)', 'Maestro (Evil Eye below catches vertical Buck)'],
@@ -127,7 +127,7 @@ const OP_DATA = {
   Zofia: {
     side: 'attack', role: 'Soft Breach / Self-Revive Entry', gadget: 'KS79 LIFELINE',
     gadgetDesc: 'A grenade launcher that fires impact grenades (soft breach) and concussion grenades (disorients defenders). Plus the Withstand passive (self-revive).',
-    primary: 'LMG-E / M762', secondary: 'RG15', secondaryGadget: 'Breach Charge / Claymore', speed: '2-speed / 2-armor',
+    primary: 'LMG-E / M762', secondary: 'RG15', secondaryGadget: 'Claymore / HARD BREACH CHARGE', speed: '2-speed / 2-armor',
     intro: 'Zofia is a versatile entry attacker with soft breach + concussion utility plus a unique self-revive (Withstand). Her LMG-E gives her sustained fire for entry duels, and her impact grenades create rotation paths.',
     strengths: ['Self-revive from down state (Withstand passive — once per round)', 'Both soft breach AND concussion utility in one gadget', 'LMG-E gives high mag size for entry duels', 'Versatile across maps'],
     counterPicks: ['Caveira (DBNO interrogate prevents Withstand activation)', 'Frost (mats keep Zofia in DBNO before she can self-revive)'],
@@ -137,7 +137,7 @@ const OP_DATA = {
   Ash: {
     side: 'attack', role: 'Entry Fragger', gadget: 'M120 CREM Breaching Round',
     gadgetDesc: 'Two breaching rounds that punch a soft-breach hole at distance. Strong for clearing window/wall obstacles before pushing.',
-    primary: 'R4-C / G36C', secondary: '5.7 USG / M45 MEUSOC', secondaryGadget: 'Breach Charge / Stun Grenade', speed: '3-speed / 1-armor',
+    primary: 'G36C / R4-C', secondary: '5.7 USG / M45 MEUSOC', secondaryGadget: 'Breach Charge / Claymore', speed: '3-speed / 1-armor',
     intro: 'Ash is the textbook entry fragger. 3-speed mobility + R4-C (one of the strongest ARs in the game) + breaching rounds for soft breach at distance. Plat+ players ban her for the speed/aim combo.',
     strengths: ['3-speed mobility — fastest peeks in the game', 'R4-C high recoil but high RPM = fastest TTK at close range', 'Breach rounds at distance allow surprise wall openings', 'Strong stun secondary'],
     counterPicks: ['Caveira (interrogate ends Ash plays)', 'Frost (mats catch her speed)', 'Pulse (heartbeat sensor reads her flank)'],
@@ -147,7 +147,7 @@ const OP_DATA = {
   Iana: {
     side: 'attack', role: 'Intel / Entry', gadget: 'Gemini Replicator',
     gadgetDesc: 'A holographic clone (Gemini) that runs into the site to gather intel. Can be destroyed by defenders but draws their fire and reveals positions.',
-    primary: 'ARX200 / G36C', secondary: 'MK1 9MM', secondaryGadget: 'Smoke Grenade / Frag Grenade', speed: '2-speed / 2-armor',
+    primary: 'ARX200 / G36C', secondary: 'Gonne-6 / Mk1 9mm', secondaryGadget: 'Impact EMP Grenade / Smoke Grenade', speed: '2-speed / 2-armor',
     intro: 'Iana is intel-first attack. Her Gemini Replicator scouts site without risk, identifies defender positions, and bait gadgets like Maestro Evil Eyes. Strong on intel-dense maps where pre-exec info wins rounds.',
     strengths: ['Gemini provides risk-free site intel — no consequence if defender shoots it', 'Bait gadgets — defenders waste Maestro shots on the holo', 'ARX200 is a strong AR with great recoil control', 'Smoke / frag secondary for utility flexibility'],
     counterPicks: ['Mozzie (Pests destroy Iana\'s real drone, limiting her info)', 'Vigil (uncatchable on cam — Iana can\'t see him)'],
@@ -157,7 +157,7 @@ const OP_DATA = {
   Twitch: {
     side: 'attack', role: 'Support / Utility Clear', gadget: 'Shock Drone',
     gadgetDesc: 'Two shock drones that fire small darts (5 charges each, 10 total) to destroy defender gadgets and damage operators. Replaces standard drone.',
-    primary: 'F2 / 417', secondary: 'P9 / Luison', secondaryGadget: 'Smoke Grenade / Claymore', speed: '2-speed / 2-armor',
+    primary: 'F2 / 417 / SG-CQB', secondary: 'P9 / LFP586', secondaryGadget: 'Smoke Grenade / Claymore', speed: '2-speed / 2-armor',
     intro: 'Twitch is the alternative to Thatcher for clearing defender gadgets. Her Shock Drones can\'t EMP electronics, but they can SHOOT them — Bandit batteries, Mira windows, Maestro Evil Eyes all get destroyed by a well-aimed dart.',
     strengths: ['Shock drones can clear gadgets through walls (you don\'t need line-of-sight to the gadget itself)', 'F2 is one of the highest-RPM ARs in the game', 'Drones can chain-clear multiple gadgets per round', 'Smoke / claymore secondary'],
     counterPicks: ['Mute (jammers block drone signals)', 'Mozzie (Pests can capture Twitch drones)'],
@@ -167,7 +167,7 @@ const OP_DATA = {
   Capitao: {
     side: 'attack', role: 'Area Denial', gadget: 'Tactical Crossbow',
     gadgetDesc: 'A crossbow with two ammo types: smoke bolts (creates instant smoke for 6 seconds) and asphyxiation bolts (fire damage in a wide area).',
-    primary: 'PARA-308 / M249', secondary: 'PRB92', secondaryGadget: 'Frag Grenade / Claymore', speed: '2-speed / 2-armor',
+    primary: 'M249 / PARA-308 / PMR90A2', secondary: 'Gonne-6 / PRB92', secondaryGadget: 'Claymore / HARD BREACH CHARGE / Impact EMP Grenade', speed: '2-speed / 2-armor',
     intro: 'Capitao denies anchor positions with fire bolts and creates instant smoke cover with smoke bolts. Strong on sites with predictable anchor spots where the fire bolt forces defenders out of position.',
     strengths: ['Fire bolts create area denial that doesn\'t expire (until destroyed)', 'Smoke bolts give instant cover (no 4-second wait like Smoke grenade)', 'PARA-308 is a strong AR with high damage', 'Versatile across attack scenarios'],
     counterPicks: ['Smoke (his canisters can clear Capitao fire bolts)', 'Goyo (Volcan shields counter Capitao fire denial)'],
@@ -177,7 +177,7 @@ const OP_DATA = {
   Glaz: {
     side: 'attack', role: 'Sniper / Long-range Pick', gadget: 'OTs-03 Sniper',
     gadgetDesc: 'A semi-auto sniper rifle with a thermal scope that sees through smoke (when zoomed). Headshot 1-tap kill at any range.',
-    primary: 'OTs-03', secondary: 'PMM / 9x19VSN', secondaryGadget: 'Smoke Grenade / Frag Grenade', speed: '2-speed / 2-armor',
+    primary: 'OTs-03', secondary: 'PMM / Gonne-6 / Bearing 9', secondaryGadget: 'Smoke Grenade / Frag Grenade / Claymore', speed: '2-speed / 2-armor',
     intro: 'Glaz is the only true sniper on attack. His OTs-03 1-taps any defender on a headshot, and the thermal scope reads heat signatures through Glaz-thrown smoke for free picks. Strong on long-sightline maps (Coastline, Border, Plane).',
     strengths: ['1-shot headshot kill at any range', 'Thermal scope sees through smoke (Glaz\'s own smoke grenades)', 'Long-range sightline control', 'Smoke secondary creates the smoke he can see through'],
     counterPicks: ['Smoke (his canisters block thermal scope)', 'Castle (barricades deny Glaz long sightlines)'],
@@ -187,7 +187,7 @@ const OP_DATA = {
   Fuze: {
     side: 'attack', role: 'Area Denial / Anti-Plant', gadget: 'APM-6 Cluster Charge',
     gadgetDesc: 'A wall-mounted device that fires 5 grenades through the wall in succession, exploding inside the room. Lethal to defenders who don\'t evacuate.',
-    primary: 'BALLISTIC SHIELD / AK-12', secondary: '6P9', secondaryGadget: 'Frag Grenade / Smoke Grenade', speed: '1-speed / 3-armor',
+    primary: 'AK-12 / 6P41', secondary: 'PMM / GSh-18', secondaryGadget: 'Breach Charge / HARD BREACH CHARGE / Smoke Grenade', speed: '1-speed / 3-armor',
     intro: 'Fuze is the area-denial king. His Cluster Charge fires 5 grenades into a room over 3 seconds — defenders either evacuate or die. Plat+ Fuze plays around hostage modes (where defenders can\'t evacuate) and post-plant denial.',
     strengths: ['Cluster Charge is uncounterable except by leaving the room', 'Strong against stacked anchor positions', 'Ballistic shield primary for safe peeks', 'High armor (3) for sustained fire'],
     counterPicks: ['Castle (barricades force Fuze to find different walls)', 'Bandit (batteries on the wall trick the cluster charge)'],
@@ -197,7 +197,7 @@ const OP_DATA = {
   Lion: {
     side: 'attack', role: 'Intel / Pick', gadget: 'EE-ONE-D Drone',
     gadgetDesc: 'A drone that activates a global scan revealing every moving defender on the map for 4 seconds. Defenders must hold still to avoid detection.',
-    primary: 'V308 / 417', secondary: 'LFP586', secondaryGadget: 'Stun Grenade / Claymore', speed: '2-speed / 2-armor',
+    primary: '417 / SG-CQB / V308', secondary: 'LFP586 / P9', secondaryGadget: 'Claymore / Frag Grenade / Stun Grenade', speed: '2-speed / 2-armor',
     intro: 'Lion provides global intel via his drone scan. Defenders must freeze in place to avoid detection — those who keep moving get pinged for the team. Strong against mobile roamers and during exec phases.',
     strengths: ['Global scan reveals all moving defenders', 'Forces defenders into corners and freezes their rotations', 'Strong primary AR (V308)', 'Stun / claymore secondary'],
     counterPicks: ['Vigil (3-second cloak nullifies Lion scan)', 'Caveira (Silent Step makes her hard to scan even with movement)'],
@@ -207,7 +207,7 @@ const OP_DATA = {
   Nomad: {
     side: 'attack', role: 'Flank Watch / Anti-Roam', gadget: 'Airjab Launcher',
     gadgetDesc: 'Three Airjabs that proximity-trigger and knock back defenders. Stops roams in their tracks.',
-    primary: 'AK-74M / ARX200', secondary: 'PRB92', secondaryGadget: 'Stun Grenade / Breach Charge', speed: '2-speed / 2-armor',
+    primary: 'AK-74M / ARX200', secondary: 'PRB92 / .44 MAG SEMI-AUTO', secondaryGadget: 'Breach Charge / Stun Grenade', speed: '2-speed / 2-armor',
     intro: 'Nomad denies flank routes and roamer plays. Her Airjabs proximity-trigger when defenders cross — knocks them down for 4 seconds, denying their roam attempt. Strong on big maps with long flank routes.',
     strengths: ['Proximity-triggered Airjabs catch roamers without line-of-sight', 'AK-74M is a high-recoil but high-damage AR', 'Three Airjabs cover three flank routes per round', 'Stun secondary'],
     counterPicks: ['Mozzie (Pests find Airjabs and destroy them)', 'Caveira (Silent Step doesn\'t trigger Airjabs)'],
@@ -217,7 +217,7 @@ const OP_DATA = {
   Kali: {
     side: 'attack', role: 'Sniper / Hard Breach Support', gadget: 'CSRX 300',
     gadgetDesc: 'A bolt-action sniper that 1-shots if hitting the head. Plus a passive that deletes Bandit batteries / Kaid Electroclaws when hit through the wall.',
-    primary: 'CSRX 300', secondary: 'C75 AUTO / SPSMG9', secondaryGadget: 'Stun Grenade / Claymore', speed: '2-speed / 2-armor',
+    primary: 'CSRX 300', secondary: 'SPSMG9 / C75 Auto / P226 Mk 25', secondaryGadget: 'Breach Charge / Claymore / Smoke Grenade', speed: '2-speed / 2-armor',
     intro: 'Kali is a long-range sniper with a unique anti-electronic passive. Her CSRX 300 1-shots on headshots, and her bullets pierce reinforced walls to destroy Bandit batteries on the other side — making her a hard-breach enabler.',
     strengths: ['1-shot headshot kill', 'Wall-piercing rounds destroy Bandit batteries', 'Strong long-range pick option', 'Stun / claymore secondary'],
     counterPicks: ['Smoke (canisters block long sightlines)', 'Castle (barricades deny Kali angles)'],
@@ -243,7 +243,7 @@ const OP_DATA = {
   Finka: {
     side: 'attack', role: 'Support / Buff', gadget: 'Adrenal Surge',
     gadgetDesc: 'A team-wide nano-shot that revives down teammates, restores all teammates\' health, and increases their movement speed for 20 seconds.',
-    primary: 'SPEAR .308 / 6P41', secondary: 'PMM / GSh-18', secondaryGadget: 'Stun Grenade / Smoke Grenade', speed: '2-speed / 2-armor',
+    primary: '6P41 / SASG-12 / Spear .308', secondary: 'GSh-18 / PMM', secondaryGadget: 'Frag Grenade / Smoke Grenade / Stun Grenade', speed: '2-speed / 2-armor',
     intro: 'Finka buffs the entire team. Her Adrenal Surge revives downed teammates, restores HP, and gives a 20-second speed boost. Strong on coordinated execs where her buff timing aligns with the team push.',
     strengths: ['Team-wide buff (revives + heals + speed)', 'Strong primary (SPEAR .308)', 'Multiple Adrenal Surge charges (2 per round)', 'Versatile across attack scenarios'],
     counterPicks: ['Smoke (canisters disrupt buffed pushes)', 'Caveira (interrogate denies Finka self-revive)'],
@@ -253,7 +253,7 @@ const OP_DATA = {
   Ying: {
     side: 'attack', role: 'Soft Breach / Flash', gadget: 'Candela',
     gadgetDesc: 'Three Candela cluster grenades that flash defenders 4 times in succession. Each Candela = 4 individual flashes. Plus passive that lets her flash through soft floors and walls.',
-    primary: 'T-95 LSW / SIX12', secondary: 'Q-929', secondaryGadget: 'Smoke Grenade / Stun Grenade', speed: '2-speed / 2-armor',
+    primary: 'T-95 LSW / SIX12', secondary: 'Q-929 / Reaper MK2', secondaryGadget: 'HARD BREACH CHARGE / Smoke Grenade', speed: '2-speed / 2-armor',
     intro: 'Ying is the master of disorientation. Her Candela cluster flashes any defender she rolls them at, and the passive lets her flash through soft floors. Strong on coordinated execs where flash timing wins the duel.',
     strengths: ['Candela flashes 4 times in succession — defenders can\'t fully recover between', 'Three Candela charges = 12 individual flashes per round', 'Flashes work through soft floors (vertical play)', 'Strong primary LMG (T-95 LSW)'],
     counterPicks: ['Echo (Yokai disorients Ying mid-flash)', 'Mute (jammers block Candela rolling activation)'],
@@ -263,7 +263,7 @@ const OP_DATA = {
   Zero: {
     side: 'attack', role: 'Intel / Cam', gadget: 'ARGUS Launcher',
     gadgetDesc: 'A camera launcher that fires Argus cams that pierce reinforced walls and provide intel from inside the site. Cameras can be destroyed but provide map-control intel.',
-    primary: 'SC3000K / MP7', secondary: '5.7 USG', secondaryGadget: 'Frag Grenade / Hard Breach Charge', speed: '2-speed / 2-armor',
+    primary: 'MP7 / SC3000K', secondary: '5.7 USG / Gonne-6', secondaryGadget: 'HARD BREACH CHARGE / Claymore', speed: '2-speed / 2-armor',
     intro: 'Zero (Sam Fisher) is intel-first attack. His Argus cameras pierce reinforced walls — placing them on common defender holding spots gives free pre-exec intel. Plus he has access to a hard breach charge as secondary gadget.',
     strengths: ['Argus cameras provide intel through reinforced walls', 'Hard breach charge secondary (small breach hole)', 'SC3000K is a strong AR', '5 cameras per round = 5 intel windows'],
     counterPicks: ['Mute (jammers block Argus deployment)', 'Mozzie (Pests can\'t catch Argus but defenders can shoot them)'],
@@ -273,7 +273,7 @@ const OP_DATA = {
   Flores: {
     side: 'attack', role: 'Utility Clear / Anti-Gadget', gadget: 'RCE-Ratero Charge',
     gadgetDesc: 'Three remote-controlled drones that explode after a 10-second delay or on detonate. Used to clear gadgets safely without exposing yourself.',
-    primary: 'AR33 / SR-25', secondary: 'GSh-18', secondaryGadget: 'Stun Grenade / Claymore', speed: '2-speed / 2-armor',
+    primary: 'AR33 / SR-25 / T-95 LSW', secondary: 'GSh-18', secondaryGadget: 'Stun Grenade / Claymore', speed: '2-speed / 2-armor',
     intro: 'Flores is the safer alternative to Twitch for utility clearing. His RCE-Ratero drones drive into the site and detonate, destroying any gadget in their explosion radius. Plat+ players ban him on coordinated executions because he clears Mira windows / Maestros uncounterably.',
     strengths: ['Remote-controlled drones — clears gadgets without line-of-sight', 'Three drones per round = three clearing opportunities', 'AR33 is a strong AR for entry frag', 'Stun / claymore secondary'],
     counterPicks: ['Mute (jammers block drone control signals)', 'Mozzie (Pests capture Flores drones if positioned)'],
@@ -283,7 +283,7 @@ const OP_DATA = {
   Gridlock: {
     side: 'attack', role: 'Area Denial / Flank Watch', gadget: 'Trax Stinger',
     gadgetDesc: 'A trap-launching gadget that scatters spiked traps across an area. Defenders walking through take damage and slow down. Plus has the F90 LMG.',
-    primary: 'F90 / M249 SAW', secondary: 'SUPER SHORTY', secondaryGadget: 'Smoke Grenade / Frag Grenade', speed: '1-speed / 3-armor',
+    primary: 'F90 / M249 SAW', secondary: 'Super Shorty / SDP 9mm', secondaryGadget: 'Smoke Grenade / Frag Grenade / Impact EMP Grenade', speed: '1-speed / 3-armor',
     intro: 'Gridlock denies large areas with her Trax Stingers. Three Trax devices scatter spiked traps across rotation routes, denying flanks and forcing defenders into specific paths. Strong on big maps with long flank routes.',
     strengths: ['Three Trax per round = wide area coverage', 'Spikes damage defenders + slow movement', 'F90 LMG for sustained fire', '3-armor for tankiness'],
     counterPicks: ['Mozzie (Pests can\'t affect Trax but defenders can shoot the launcher)', 'Frost (mats counter Gridlock\'s area denial with their own area denial)'],
@@ -295,7 +295,7 @@ const OP_DATA = {
   Alibi: {
     side: 'defense', role: 'Roam / Intel', gadget: 'Prisma',
     gadgetDesc: 'Three Prisma decoys that look like Alibi when activated. Reveals attackers who shoot the decoy. Plus a passive that detects attackers who cross specific cameras.',
-    primary: 'MX4 STORM / ACS12', secondary: 'BAILIFF 410 / KERATOS .357', secondaryGadget: 'Impact Grenade / Proximity Alarm', speed: '3-speed / 1-armor',
+    primary: 'Mx4 Storm / ACS12', secondary: 'Keratos .357 / Bailiff 410', secondaryGadget: 'PROXIMITY ALARM / Observation Blocker', speed: '3-speed / 1-armor',
     intro: 'Alibi is the bait-and-pick defender. Her Prisma decoys look exactly like her — attackers shooting them get pinged for the team. Plus the 3-speed mobility makes her one of the strongest aggressive roamers.',
     strengths: ['Prisma decoys bait shots and reveal attacker positions', 'Three Prismas = three intel-bait zones', '3-speed mobility for flank plays', 'Strong primary SMG (MX4 STORM)'],
     counterPicks: ['Lion (scan reveals real Alibi vs decoy)', 'IQ (electronics scanner finds Prismas)'],
@@ -305,7 +305,7 @@ const OP_DATA = {
   Mira: {
     side: 'defense', role: 'Intel / Anchor', gadget: 'Black Mirror',
     gadgetDesc: 'Two Black Mirror gadgets that create one-way bulletproof windows on reinforced walls. Defenders see through; attackers see only mirror reflection.',
-    primary: 'VECTOR .45 ACP / ITA12L', secondary: 'USP40', secondaryGadget: 'Nitro Cell / Proximity Alarm', speed: '2-speed / 2-armor',
+    primary: 'Vector .45 ACP / ITA12L', secondary: 'USP40 / ITA12S', secondaryGadget: 'PROXIMITY ALARM / Nitro Cell', speed: '2-speed / 2-armor',
     intro: 'Mira is the strongest intel anchor in the game. Her Black Mirror windows give defenders bulletproof intel through reinforced walls. Banned in 70%+ of Plat+ matches because her information advantage is round-deciding.',
     strengths: ['Bulletproof one-way intel through reinforced walls', 'Two Black Mirrors = two intel windows per round', 'Strong primary (VECTOR .45 ACP)', 'Nitro Cell secondary for area denial'],
     counterPicks: ['Twitch (drones shoot Mira from outside)', 'Flores (RCE drones detonate near Mira)', 'Maverick (blowtorch through Mira reinforcement near canister)'],
@@ -315,7 +315,7 @@ const OP_DATA = {
   Bandit: {
     side: 'defense', role: 'Anti-Breach', gadget: 'CED-1 Shock Wire',
     gadgetDesc: 'Four batteries that electrify any reinforced wall they\'re placed on. Disrupts Thermite/Hibana/Ace charges. Three-second active time before depletion.',
-    primary: 'MP7 / M870', secondary: 'B-9 / P12', secondaryGadget: 'Nitro Cell / Barbed Wire', speed: '3-speed / 1-armor',
+    primary: 'MP7 / M870', secondary: 'P12 / Keratos .357', secondaryGadget: 'Barbed Wire / Nitro Cell', speed: '3-speed / 1-armor',
     intro: 'Bandit is the original anti-breach defender. His batteries electrify reinforced walls, denying Thermite, Hibana, and Ace breach charges. Banned in 50%+ of Plat+ matches when Thatcher is unbanned.',
     strengths: ['Four batteries per round = four wall protections', '3-speed mobility for tricking + roaming', 'MP7 is a strong SMG', 'Nitro Cell secondary for area denial'],
     counterPicks: ['Thatcher (EMP clears all Bandit batteries)', 'Twitch (drone darts destroy batteries)', 'Maverick (silent blowtorch bypasses batteries)'],
@@ -325,7 +325,7 @@ const OP_DATA = {
   Kaid: {
     side: 'defense', role: 'Anti-Breach (Wide Range)', gadget: 'Rtila Electroclaw',
     gadgetDesc: 'Three Electroclaws that electrify reinforced walls AND hatches in a wider range than Bandit batteries. Easier to deploy on hatches.',
-    primary: 'TCSG12 / AUG A2', secondary: '.44 MAG SEMI-AUTO / LFP586', secondaryGadget: 'Nitro Cell / Barbed Wire', speed: '1-speed / 3-armor',
+    primary: 'AUG A3 / TCSG12', secondary: '.44 MAG SEMI-AUTO / LFP586', secondaryGadget: 'Barbed Wire / Nitro Cell / Observation Blocker', speed: '1-speed / 3-armor',
     intro: 'Kaid is Bandit\'s wider-range cousin. His Electroclaws electrify multiple wall sections + hatches simultaneously, making him easier to deploy on vertical maps. Stronger than Bandit on Coastline, Skyscraper, Bank.',
     strengths: ['Wider Electroclaw range than Bandit batteries (covers 2 walls if positioned right)', 'Electrifies hatches AND walls', '3-armor for tankiness', 'TCSG12 is a strong shotgun'],
     counterPicks: ['Thatcher (EMP clears Electroclaws)', 'Twitch (drone darts destroy them)', 'Maverick (silent breach bypasses)'],
@@ -335,7 +335,7 @@ const OP_DATA = {
   Mute: {
     side: 'defense', role: 'Intel Denial / Anti-Breach', gadget: 'Moni Disruptor',
     gadgetDesc: 'Four signal disruptors that block enemy electronic signals (drones, breach charges, Twitch drones, Maestro\'s wider area). Don\'t electrify walls but block signals.',
-    primary: 'MP5K / M590A1', secondary: 'P226 MK 25', secondaryGadget: 'Nitro Cell / Barbed Wire', speed: '2-speed / 2-armor',
+    primary: 'MP5K / M590A1', secondary: 'P226 Mk 25 / SMG-11', secondaryGadget: 'Bulletproof camera / Nitro Cell', speed: '2-speed / 2-armor',
     intro: 'Mute is the dual-purpose defender. His jammers block enemy drones (denying intel) AND prevent Thatcher EMPs from disabling key gadgets. Strong support pick alongside Bandit/Kaid.',
     strengths: ['Four jammers per round = four intel-denial zones', 'Blocks Thatcher EMPs near key gadgets', 'Strong primary SMG (MP5K)', 'Nitro Cell secondary'],
     counterPicks: ['IQ (electronics scanner finds jammers)', 'Twitch (drones destroy jammers from outside)'],
@@ -345,7 +345,7 @@ const OP_DATA = {
   Maestro: {
     side: 'defense', role: 'Intel / Damage', gadget: 'Evil Eye',
     gadgetDesc: 'Two Evil Eye cameras with bulletproof shells. They shoot lasers that damage attackers and provide intel. Bulletproof — can\'t be destroyed except by specific gadgets.',
-    primary: 'ALDA 5.56 / M590A1', secondary: 'BAILIFF 410 / Keratos .357', secondaryGadget: 'Impact Grenade / Barbed Wire', speed: '1-speed / 3-armor',
+    primary: 'ALDA 5.56 / ACS12', secondary: 'Keratos .357 / Bailiff 410', secondaryGadget: 'Barbed Wire / Impact Grenade / Observation Blocker', speed: '1-speed / 3-armor',
     intro: 'Maestro is intel-and-damage in one. His Evil Eyes provide bulletproof cameras that deal damage to anyone Maestro shoots through them. Strong on sites with predictable plant spots — Maestro punishes the planter.',
     strengths: ['Bulletproof cameras — can\'t be shot through normally', 'Lasers damage attackers (chips them down for plant denial)', 'Two Evil Eyes per round', 'Strong primary LMG (ALDA 5.56)'],
     counterPicks: ['Twitch (drones can shoot Maestro lasers off when active)', 'Flores (RCE drones detonate Maestros)', 'Glaz (thermal scope sees Maestro target zones)'],
@@ -355,7 +355,7 @@ const OP_DATA = {
   Smoke: {
     side: 'defense', role: 'Area Denial / Plant Denial', gadget: 'Compound Z8 Gas Canister',
     gadgetDesc: 'Three remote-detonatable gas canisters that release toxic gas, dealing damage to anyone in the radius. Dense gas, lasts ~10 seconds.',
-    primary: 'FMG-9 / M590A1', secondary: 'P226 MK 25 / SMG-11', secondaryGadget: 'Nitro Cell / Barbed Wire', speed: '2-speed / 2-armor',
+    primary: 'M590A1 / FMG-9', secondary: 'P226 Mk 25 / SMG-11', secondaryGadget: 'Barbed Wire / PROXIMITY ALARM / Deployable Shield', speed: '2-speed / 2-armor',
     intro: 'Smoke is the post-plant denier. His gas canisters delay defuse and force attackers to reposition. Banned in 30%+ of late-round-heavy matches because his gas wins overtime rounds.',
     strengths: ['Gas damages attackers + forces reposition', 'Three canisters = three plant-denial windows', 'Strong primary SMG (FMG-9)', 'Nitro Cell secondary for area denial'],
     counterPicks: ['Lion (scan reveals Smoke positioning)', 'Capitao (fire bolts can clear gas)'],
@@ -365,7 +365,7 @@ const OP_DATA = {
   Jager: {
     side: 'defense', role: 'Utility Denial', gadget: 'ADS-MK IV "Magpie"',
     gadgetDesc: 'Three ADS gadgets that intercept thrown projectiles (grenades, breach charges, smoke grenades) within their radius. Each ADS can intercept 2 projectiles before deactivating.',
-    primary: '416-C CARBINE / M870', secondary: 'P12 / SMG-12', secondaryGadget: 'Bulletproof Camera / Impact Grenade', speed: '3-speed / 1-armor',
+    primary: 'M870 / 416-C Carbine / MBZ-19', secondary: 'P12 / P-10C', secondaryGadget: 'Bulletproof camera / Observation Blocker', speed: '3-speed / 1-armor',
     intro: 'Jager denies attacker utility — flashes, smokes, frag grenades all get intercepted. Strong on sites where attackers rely on flash/smoke utility for entry. Banned occasionally in coordinated exec metas.',
     strengths: ['Three ADS units = up to 6 projectile intercepts per round', '3-speed mobility for repositioning', 'Strong primary AR (416-C)', 'Versatile secondary gadgets'],
     counterPicks: ['Twitch (drones shoot ADS units)', 'IQ (scanner finds ADS through walls)', 'Thatcher (EMP disables ADS for 9 seconds)'],
@@ -375,7 +375,7 @@ const OP_DATA = {
   Valkyrie: {
     side: 'defense', role: 'Intel / Roam', gadget: 'Black Eye Camera',
     gadgetDesc: 'Three sticky cameras that can be thrown anywhere on the map (including outside the site). Provides external intel for spawn-peek + flank reads.',
-    primary: 'MPX / SPAS-12', secondary: 'D-50', secondaryGadget: 'Nitro Cell / Impact Grenade', speed: '2-speed / 2-armor',
+    primary: 'MPX / SPAS-12', secondary: 'D-50', secondaryGadget: 'Impact Grenade / Nitro Cell', speed: '2-speed / 2-armor',
     intro: 'Valkyrie is external-intel. Her Black Eye cameras can be thrown outside the site for spawn-peek reads. Banned in 60%+ of Plat+ matches because her intel + roaming aggression wins rounds.',
     strengths: ['Throwable cameras give external intel (spawn area, rooftops)', 'Three cameras = three intel angles', 'Nitro Cell for area denial', 'Strong primary SMG (MPX)'],
     counterPicks: ['Iana (Gemini draws Valkyrie shots)', 'Twitch (drones destroy Black Eye cameras)', 'Dokkaebi (cam hack on kill exposes camera positions)'],
@@ -385,7 +385,7 @@ const OP_DATA = {
   Echo: {
     side: 'defense', role: 'Intel / Plant Denial', gadget: 'Yokai Hover Drone',
     gadgetDesc: 'Two Yokai drones that hover on ceilings and emit sonic blasts that disorient attackers (5-second disorientation). Plus provides intel.',
-    primary: 'SUPERNOVA / MP5SD', secondary: 'BEARING 9 / P229', secondaryGadget: 'Impact Grenade / Deployable Shield', speed: '1-speed / 3-armor',
+    primary: 'MP5SD / SuperNova', secondary: 'Bearing 9 / P229', secondaryGadget: 'Impact Grenade / Deployable Shield', speed: '1-speed / 3-armor',
     intro: 'Echo is the plant denier. His Yokai drones disorient defuse attempts via sonic blasts, denying plant for the full 45-second timer. Strong on sites with predictable defuse spots.',
     strengths: ['Yokai sonic blast disorients attackers (similar to Ying flash)', 'Two drones = two plant-denial windows', '3-armor for tankiness', 'Strong primary shotgun (SUPERNOVA)'],
     counterPicks: ['Twitch (drones destroy Yokai)', 'Dokkaebi (cam hack on kill exposes Yokai positions)', 'IQ (scanner finds Yokai through walls)'],
@@ -395,7 +395,7 @@ const OP_DATA = {
   Pulse: {
     side: 'defense', role: 'Intel / Vertical Read', gadget: 'HB-5 Cardiac Sensor',
     gadgetDesc: 'A heartbeat sensor that detects nearby attackers through walls and floors (10-meter range). Gives directional + distance intel.',
-    primary: 'M1014 / UMP45', secondary: 'M45 MEUSOC / 5.7 USG', secondaryGadget: 'Nitro Cell / Barbed Wire', speed: '2-speed / 2-armor',
+    primary: 'UMP45 / M1014', secondary: '5.7 USG / M45 MEUSOC / Reaper MK2', secondaryGadget: 'Nitro Cell / Deployable Shield / Observation Blocker', speed: '2-speed / 2-armor',
     intro: 'Pulse is anti-vertical. His heartbeat sensor detects attackers through walls and floors, making him strong on multi-floor maps. Counter to Sledge/Buck vertical play.',
     strengths: ['Heartbeat sensor sees through walls AND floors', 'Strong primary shotgun (M1014)', 'Nitro Cell secondary (often for vertical kills via floor)', '2-speed / 2-armor balance'],
     counterPicks: ['Twitch (drones detect Pulse positions)', 'Lion (scan reveals Pulse movement)', 'Vigil (Pulse passive blocks Pulse sensor — Pulse vs Pulse mirror)'],
@@ -405,7 +405,7 @@ const OP_DATA = {
   Lesion: {
     side: 'defense', role: 'Intel / Damage / Slow', gadget: 'Gu Mine',
     gadgetDesc: 'Eight invisible mines that damage attackers and slow them for 7 seconds when stepped on. Mines deploy gradually (one every 30 seconds during the round).',
-    primary: 'T-5 SMG / SIX12 SD', secondary: 'Q-929', secondaryGadget: 'Bulletproof Camera / Impact Grenade', speed: '2-speed / 2-armor',
+    primary: 'SIX12 SD / T-5 SMG', secondary: 'Q-929', secondaryGadget: 'Observation Blocker / Bulletproof camera', speed: '2-speed / 2-armor',
     intro: 'Lesion provides distributed intel + damage via Gu mines. Eight mines spread across the site catch flanking attackers and slow them for safe trade kills. Strong on big maps with multiple flank routes.',
     strengths: ['Eight Gu mines = wide-area coverage', 'Mines damage AND slow attackers', 'Invisible until stepped on', 'Strong primary (T-5 SMG)'],
     counterPicks: ['IQ (scanner finds Gu mines through walls)', 'Twitch (drones destroy mines)', 'Mozzie (Pests can\'t affect mines but can spot them)'],
@@ -415,7 +415,7 @@ const OP_DATA = {
   Caveira: {
     side: 'defense', role: 'Roam / Intel', gadget: 'Silent Step',
     gadgetDesc: 'Passive — Caveira moves silently when activated. Plus the Luison pistol that puts attackers in DBNO instead of killing, allowing interrogate (which reveals all attackers\' positions).',
-    primary: 'M12 / SPAS-15', secondary: 'Luison', secondaryGadget: 'Barbed Wire / Impact Grenade', speed: '3-speed / 1-armor',
+    primary: 'M12 / SPAS-15', secondary: 'Luison', secondaryGadget: 'PROXIMITY ALARM / Impact Grenade / Observation Blocker', speed: '3-speed / 1-armor',
     intro: 'Caveira is the silent roamer. Silent Step lets her sneak up on attackers, and her Luison pistol puts them in DBNO for interrogate — revealing all teammate positions. Plat+ players ban her for the information advantage.',
     strengths: ['Silent footsteps for surprise flanks', 'Luison interrogate reveals all attacker positions', '3-speed mobility', 'Strong primary (M12)'],
     counterPicks: ['Lion (scan reveals Caveira even with Silent Step partial)', 'Iana (Gemini draws Caveira shots)'],
@@ -425,7 +425,7 @@ const OP_DATA = {
   Ela: {
     side: 'defense', role: 'Roam / Mine', gadget: 'GRZMOT Mine',
     gadgetDesc: 'Three GRZMOT (concussion) mines that disorient attackers when triggered. Sticks to walls and floors. 5-second disorientation per mine.',
-    primary: 'SCORPION EVO 3 A1 / FO-12', secondary: 'RG15', secondaryGadget: 'Deployable Shield / Impact Grenade', speed: '3-speed / 1-armor',
+    primary: 'Scorpion EVO 3 A1 / FO-12', secondary: 'RG15', secondaryGadget: 'Barbed Wire / Deployable Shield / Impact Grenade', speed: '3-speed / 1-armor',
     intro: 'Ela is the aggressive roamer. Her GRZMOT mines disorient attackers + provide intel. Pair with her own concussion-resistant scope for free roam picks. Strong on big maps.',
     strengths: ['Three GRZMOT mines = three disorientation traps', 'Mines provide intel when triggered', '3-speed mobility', 'Scorpion EVO is a high-RPM SMG'],
     counterPicks: ['Lion (scan finds Ela)', 'Iana (Gemini draws Ela shots)', 'Twitch (drones destroy GRZMOT mines)'],
@@ -435,7 +435,7 @@ const OP_DATA = {
   Vigil: {
     side: 'defense', role: 'Roam / Anti-Drone', gadget: 'ERC-7 Disruptor',
     gadgetDesc: 'A passive that cloaks Vigil from attacker drones and Lion scans for 6 seconds at a time. Recharges between uses.',
-    primary: 'K1A / BOSG.12.2', secondary: 'C75 AUTO / SMG-12', secondaryGadget: 'Bulletproof Camera / Impact Grenade', speed: '3-speed / 1-armor',
+    primary: 'K1A / BOSG.12.2', secondary: 'C75 Auto / SMG-12', secondaryGadget: 'Bulletproof camera / Impact Grenade', speed: '3-speed / 1-armor',
     intro: 'Vigil is the cloaked roamer. His ERC-7 makes him invisible to attacker drones AND Lion scans for 6-second windows. Strong against drone-heavy attack comps.',
     strengths: ['Cloak vs all attacker intel (drones + Lion + Iana scans)', '3-speed mobility for flanking', 'Strong primary (K1A)', 'Cloak recharges — can be used multiple times per round'],
     counterPicks: ['Caveira (interrogate works on Vigil)', 'Pulse (heartbeat sensor still detects Vigil even cloaked)'],
@@ -445,7 +445,7 @@ const OP_DATA = {
   Goyo: {
     side: 'defense', role: 'Area Denial', gadget: 'Volcán Shield',
     gadgetDesc: 'Two Volcán Shields with explosive canisters attached. Defenders can detonate the canister to create a fire wall in a wide area.',
-    primary: 'TCSG12 / Vector .45 ACP', secondary: 'P229', secondaryGadget: 'Nitro Cell / Proximity Alarm', speed: '2-speed / 2-armor',
+    primary: 'Vector .45 ACP / TCSG12', secondary: 'P229', secondaryGadget: 'PROXIMITY ALARM / Bulletproof camera / Impact Grenade', speed: '2-speed / 2-armor',
     intro: 'Goyo is the fire-denial defender. His Volcán Shields combine deployable shield protection with explosive fire denial. Strong on sites with vertical play (fire from Volcán denies floor breakers).',
     strengths: ['Volcán shields provide cover + fire denial', 'Two shields = two area-denial zones', 'TCSG12 is a strong shotgun', 'Nitro Cell secondary'],
     counterPicks: ['Capitao (fire bolts can clear Volcán fire)', 'Twitch (drones detonate Volcán safely)'],
@@ -455,7 +455,7 @@ const OP_DATA = {
   Castle: {
     side: 'defense', role: 'Choke Denial', gadget: 'Armor Panel',
     gadgetDesc: 'Four Castle armor barricades that block doors and windows with reinforced metal. Bulletproof unless attacked by specific gadgets.',
-    primary: 'UMP45 / M1014', secondary: 'MAGNUM', secondaryGadget: 'Bulletproof Camera / Proximity Alarm', speed: '2-speed / 2-armor',
+    primary: 'UMP45 / M1014', secondary: '5.7 USG / Super Shorty / M45 MEUSOC', secondaryGadget: 'PROXIMITY ALARM / Bulletproof camera', speed: '2-speed / 2-armor',
     intro: 'Castle denies attacker entry routes via reinforced barricades. Strong on sites with multiple choke points where forcing attackers into one entry is round-deciding.',
     strengths: ['Four armor barricades = four entry denials', 'Forces attackers to bring soft-breach utility (Buck, Sledge, Zofia)', 'Strong primary SMG (UMP45)', 'Versatile secondary gadgets'],
     counterPicks: ['Sledge (hammer breaks barricades)', 'Buck (Skeleton Key shotgun)', 'Zofia (impact grenades)', 'Maverick (blowtorch)'],
@@ -463,19 +463,19 @@ const OP_DATA = {
     howToClimb: 'Place Castle barricades on common attacker entry routes — windows, doorways. Force attackers to bring soft breach, removing one of their meta picks. Coordinate with Mira windows on adjacent walls — Castle denies one entry; Mira reads the other.',
   },
   Doc: {
-    side: 'defense', role: 'Anchor / Heal', gadget: 'MPD-0 Stim Pistol',
-    gadgetDesc: 'A stim pistol that revives downed teammates from a distance, heals self, or boosts teammate HP above max. Three shots per round.',
-    primary: 'MP5 / P90 / SG-CQB', secondary: 'P90 (BackUp) / LFP586', secondaryGadget: 'Bulletproof Camera / Barbed Wire', speed: '1-speed / 3-armor',
-    intro: 'Doc is the anchor healer. His Stim Pistol heals teammates remotely and revives downed defenders. Strong on tight sites where anchors die from grenades and need fast revives.',
-    strengths: ['Remote revive (no need to crawl to teammate)', 'HP boost above max (+40 HP) for tanky pushes', '3-armor for tankiness', 'Three stim shots per round'],
-    counterPicks: ['Caveira (interrogate Doc denies revive)', 'Frost (mats keep Doc team in DBNO)'],
-    counterAdvice: 'On attack: focus Doc when possible — without him, defender revives are local-only. Caveira interrogate kills downed teammates that Doc would otherwise revive.',
-    howToClimb: 'Save stim shots for the late-round revive — don\'t waste on pre-emptive HP boosts. Position Doc behind primary anchor for fast revive coverage. HP boost above max enables aggressive plays — boost the Pulse / Caveira before their roam push.',
+    side: 'defense', role: 'Team support', gadget: 'E-Heal Monitor',
+    gadgetDesc: 'Select a teammate on the monitor to activate their medical patch. The device can heal or revive remotely.',
+    primary: 'MP5 / P90 / SG-CQB', secondary: 'P9 / LFP586 / Bailiff 410', secondaryGadget: 'Bulletproof camera / Barbed Wire', speed: '1-speed / 3-health',
+    intro: 'Operation Vital Signal introduced a new support screen for Doc. His teammates spawn with patches already attached.',
+    strengths: ['Heal one teammate at a time', 'Remote revive', 'Self-heal while assisting a teammate'],
+    counterPicks: [],
+    counterAdvice: 'The monitor can support one other player at a time. Check the team HUD before selecting a target.',
+    howToClimb: 'In a custom match, practice switching between teammate health indicators and confirming the intended player before activating a patch.',
   },
   Rook: {
     side: 'defense', role: 'Anchor / Armor', gadget: 'GIGN R1N "Rhino" Armor',
     gadgetDesc: 'Drops a bag of armor plates that any teammate can grab. Each plate adds 20 HP-equivalent armor and prevents one DBNO state.',
-    primary: 'P90 / MP5', secondary: 'LFP586 / SMG-12', secondaryGadget: 'Bulletproof Camera / Impact Grenade', speed: '1-speed / 3-armor',
+    primary: 'MP5 / P90 / SG-CQB', secondary: 'Reaper MK2 / P9 / LFP586', secondaryGadget: 'PROXIMITY ALARM / Impact Grenade / Nitro Cell', speed: '1-speed / 3-armor',
     intro: 'Rook is the team-armor defender. His armor plates give every defender +20 HP equivalent and prevent the first DBNO. Strong on every defense round — the armor advantage is round-deciding.',
     strengths: ['Team-wide armor boost (+20 HP equivalent per teammate)', 'Prevents first DBNO state', '3-armor for tankiness', 'Strong primary (P90)'],
     counterPicks: ['Glaz (1-shot headshot bypasses armor)', 'Kali (1-shot headshot)'],
@@ -485,7 +485,7 @@ const OP_DATA = {
   Aruni: {
     side: 'defense', role: 'Utility Gate / Anti-Breach', gadget: 'Surya Gate',
     gadgetDesc: 'Three laser gates that activate on movement detection — damage attackers and destroy thrown projectiles. Doors block reinforced wall paths.',
-    primary: 'P10 RONI / Mk 14 EBR', secondary: 'PRB92', secondaryGadget: 'Bulletproof Camera / Barbed Wire', speed: '2-speed / 2-armor',
+    primary: 'P10 RONI / Mk 14 EBR', secondary: 'PRB92', secondaryGadget: 'Bulletproof camera / Barbed Wire', speed: '2-speed / 2-armor',
     intro: 'Aruni is the laser-gate defender. Her Surya gates create damage barriers on doorways and windows, denying entry through specific paths. Plus the gates destroy projectiles (grenades, breach charges) thrown through.',
     strengths: ['Three Surya gates = three entry denials', 'Gates destroy thrown projectiles', 'Strong primary (P10 RONI)', 'Versatile secondary'],
     counterPicks: ['Maverick (blowtorch through Surya-protected walls)', 'Twitch (drones disable gates)'],
@@ -495,7 +495,7 @@ const OP_DATA = {
   Kapkan: {
     side: 'defense', role: 'Trap / Roam', gadget: 'Entry Denial Device (EDD)',
     gadgetDesc: 'Five EDDs that deploy on doorways and trigger when attackers cross. Damages and disorients. Visible if you look for them.',
-    primary: '9x19VSN / SASG-12', secondary: 'PMM / GSh-18', secondaryGadget: 'Nitro Cell / Impact Grenade', speed: '2-speed / 2-armor',
+    primary: '9x19VSN / SASG-12', secondary: 'PMM / GSh-18', secondaryGadget: 'Barbed Wire / Bulletproof camera', speed: '2-speed / 2-armor',
     intro: 'Kapkan is the trap-based denier. His EDDs catch attackers crossing doorways. Plat+ Kapkans place them on rotation routes, not obvious entries (which attackers always drone).',
     strengths: ['Five EDDs = wide-area coverage', 'Damages + disorients', 'Strong primary SMG (9x19VSN)', 'Nitro Cell secondary'],
     counterPicks: ['IQ (scanner finds EDDs)', 'Twitch (drones destroy EDDs)'],
@@ -505,7 +505,7 @@ const OP_DATA = {
   Frost: {
     side: 'defense', role: 'Trap / Roam', gadget: 'Welcome Mat',
     gadgetDesc: 'Three Welcome Mats that put crossing attackers into DBNO state immediately. Mats are visible but easy to miss in cluttered terrain.',
-    primary: 'SUPER 90 / 9MM C1', secondary: 'MK1 9MM', secondaryGadget: 'Bulletproof Camera / Deployable Shield', speed: '2-speed / 2-armor',
+    primary: 'Super 90 / 9mm C1', secondary: 'Mk1 9mm / ITA12S', secondaryGadget: 'Bulletproof camera / Deployable Shield', speed: '2-speed / 2-armor',
     intro: 'Frost is the surprise denier. Her Welcome Mats DBNO any attacker who steps on them. Banned in 30%+ of matches because of the round-changing potential.',
     strengths: ['DBNO any attacker (no kill, no revive without Doc/Finka)', 'Three mats = three trap zones', 'Strong primary shotgun (SUPER 90)', 'Versatile secondary'],
     counterPicks: ['IQ (scanner finds mats)', 'Twitch (drones destroy mats)'],
@@ -515,7 +515,7 @@ const OP_DATA = {
   Mozzie: {
     side: 'defense', role: 'Anti-Drone / Roam', gadget: 'Pest Drone',
     gadgetDesc: 'Three Pests that capture attacker drones and turn them into Mozzie\'s drones. Captured drones can scout for the defender team.',
-    primary: 'COMMANDO 9 / P10 RONI', secondary: 'SDP 9MM', secondaryGadget: 'Nitro Cell / Barbed Wire', speed: '2-speed / 2-armor',
+    primary: 'Commando 9 / P10 RONI', secondary: 'SDP 9mm / Super Shorty', secondaryGadget: 'Barbed Wire / Nitro Cell / Impact Grenade', speed: '2-speed / 2-armor',
     intro: 'Mozzie counters attacker drones. His Pests capture drones (Twitch, Iana, Flores) — flips intel to defender team. Strong against drone-heavy attack comps.',
     strengths: ['Captures attacker drones for defender intel', 'Three Pests = three intel-capture opportunities', 'Strong primary (COMMANDO 9)', 'Nitro Cell secondary'],
     counterPicks: ['Twitch (special drones can\'t be captured by Pests)', 'Lion (scan reveals Mozzie position even when roaming)'],
@@ -525,7 +525,7 @@ const OP_DATA = {
   Wamai: {
     side: 'defense', role: 'Utility Denial', gadget: 'Mag-NET System',
     gadgetDesc: 'Five Mag-NET devices that magnetically pull thrown projectiles (grenades, breach charges) and detonate them safely. Strong against utility-heavy attack comps.',
-    primary: 'AUG A2 / MP5K', secondary: 'KERATOS .357 / P12', secondaryGadget: 'Deployable Shield / Proximity Alarm', speed: '2-speed / 2-armor',
+    primary: 'AUG A2 / MP5K', secondary: 'Super Shorty / P12 / Keratos .357', secondaryGadget: 'Deployable Shield / PROXIMITY ALARM / Nitro Cell', speed: '2-speed / 2-armor',
     intro: 'Wamai is the next-gen Jager. His Mag-NETs pull projectiles toward themselves and detonate them away from defenders. Strong on sites where attackers rely on flash/grenade utility.',
     strengths: ['Pulls projectiles away from defender positions', 'Five Mag-NETs = wider coverage than Jager ADS', 'Strong primary AR (AUG A2)', 'Versatile secondary'],
     counterPicks: ['Twitch (drones destroy Mag-NETs)', 'IQ (scanner finds Mag-NETs)'],
@@ -535,7 +535,7 @@ const OP_DATA = {
   Azami: {
     side: 'defense', role: 'Utility Gate / Anchor', gadget: 'Kiba Barrier',
     gadgetDesc: 'Five Kiba Barriers that throw onto walls/floors to create reinforced cover. Bulletproof barriers create custom angles + deny breach.',
-    primary: '9x19VSN / ACS12', secondary: 'D-50', secondaryGadget: 'Impact Grenade / Barbed Wire', speed: '2-speed / 2-armor',
+    primary: '9X19SVN / ACS12', secondary: 'D-50', secondaryGadget: 'Impact Grenade / Barbed Wire', speed: '2-speed / 2-armor',
     intro: 'Azami creates custom cover via Kiba Barriers. Five throwable reinforced barriers let her plug breach holes mid-round, create off-angle anchors, and deny attacker push paths.',
     strengths: ['Five throwable barriers — extreme flexibility', 'Plugs breach holes mid-round', 'Creates custom anchor angles', 'Strong primary SMG (9x19VSN)'],
     counterPicks: ['Maverick (blowtorch through Azami plugs)', 'Twitch (drones can\'t destroy Kiba Barriers but can shoot Azami)'],
@@ -545,7 +545,7 @@ const OP_DATA = {
   Melusi: {
     side: 'defense', role: 'Intel / Slow', gadget: 'Banshee Sonic Defense',
     gadgetDesc: 'Three Banshees that emit sonic field — slows attackers in the area + reveals their position via sound directional cue. Bulletproof until destroyed by hammer/shotgun. Effective range covers most doorway entries.',
-    primary: 'MP5 / SUPER 90', secondary: 'PRB92', secondaryGadget: 'Bulletproof Camera / Impact Grenade', speed: '2-speed / 2-armor',
+    primary: 'MP5 / Super 90', secondary: 'ITA12S / RG15', secondaryGadget: 'Bulletproof camera / Impact Grenade', speed: '2-speed / 2-armor',
     intro: 'Melusi is the slow-and-intel defender. Her Banshees slow attackers + provide directional intel through their sonic emission. Banned in some metas because of the wide-area coverage. Plat+ Melusi mains place Banshees on rotation routes between bomb pair walls — the slow forces attackers into pre-aimed angles.',
     strengths: ['Three Banshees = three slow-and-intel zones', 'Bulletproof — defenders can\'t shoot them', 'Strong primary SMG (MP5)', 'Versatile secondary'],
     counterPicks: ['Sledge / Buck (hammer breaks Banshees)', 'Maverick (blowtorch destroys Banshees)'],
@@ -554,10 +554,10 @@ const OP_DATA = {
   },
   Thunderbird: {
     side: 'defense', role: 'Heal / Sustain', gadget: 'Kona Station',
-    gadgetDesc: 'Three Kona Stations that heal anyone (defender OR attacker) who interacts with them. Defenders prioritize them; attackers can use them but it\'s rare.',
-    primary: 'SPEAR .308 / SPAS-15', secondary: 'BEARING 9', secondaryGadget: 'Barbed Wire / Impact Grenade', speed: '2-speed / 2-armor',
-    intro: 'Thunderbird is sustained heal. Her Kona Stations restore HP throughout the round, making her a strong anchor on sites with heavy frag damage. Banned in 20%+ of late-round metas.',
-    strengths: ['Three Kona Stations = three heal zones', 'Strong primary (SPEAR .308)', 'Heals work passively (no active reset like Doc)', 'Versatile secondary'],
+    gadgetDesc: 'Thunderbird starts with four Kona Stations. Each has a 10-second cooldown. A station clears stun or concussion on a nearby teammate before it heals an injury.',
+    primary: 'SPAS-15 / Spear .308 / MBZ-19', secondary: 'Bearing 9 / Q-929 / ITA12S', secondaryGadget: 'Barbed Wire / Bulletproof camera / Deployable Shield', speed: '2-speed / 2-armor',
+    intro: 'Thunderbird is sustained heal. Her Kona Stations restore HP throughout the round, making her a strong anchor on sites with heavy frag damage.',
+    strengths: ['Four Kona Stations can cover separate positions', 'Strong primary (SPEAR .308)', 'Heals work passively (no active reset like Doc)', 'Versatile secondary'],
     counterPicks: ['Caveira (interrogate denies Thunderbird heals)', 'Frost (mats keep team in DBNO)'],
     counterAdvice: 'On attack: identify Kona Station positions early — destroying them denies the heals. Caveira interrogate kills DBNO\'d defenders before Kona heals trigger.',
     howToClimb: 'Place Kona Stations in central defender positions — anchors can heal between fights. Position one in the bomb room for plant denial heals. Save 1 station for late-round repositioning if site collapses.',
@@ -565,7 +565,7 @@ const OP_DATA = {
   Solis: {
     side: 'defense', role: 'Intel / Anti-Tech', gadget: 'SPEC-IO Electro Sensor',
     gadgetDesc: 'A specs-mounted device that scans through walls and reveals all attacker electronics (drones, breach charges, gadgets) within 8 meters.',
-    primary: 'P90 / ITA12L', secondary: 'SMG-11 / ITA12S', secondaryGadget: 'Impact Grenade / Bulletproof Camera', speed: '2-speed / 2-armor',
+    primary: 'ITA12L / P90', secondary: 'SMG-11', secondaryGadget: 'Impact Grenade / PROXIMITY ALARM', speed: '2-speed / 2-armor',
     intro: 'Solis reads attacker electronics. Her SPEC-IO reveals all attacker tech — drones, charges, sensors — within 8 meters. Strong against utility-heavy attack comps where electronic identification wins rounds.',
     strengths: ['Reveals all attacker electronics through walls', 'Strong primary SMG (P90)', 'Active scan that\'s hard to counter', 'SMG-11 secondary for high-RPM duels'],
     counterPicks: ['Iana (Gemini draws Solis shots)', 'Vigil (cloak nullifies Solis scan)'],
@@ -575,7 +575,7 @@ const OP_DATA = {
   Tubarao: {
     side: 'defense', role: 'Slow / Anti-Speed', gadget: 'Zoto Canister',
     gadgetDesc: 'Three Zoto Canisters that release a freezing wave, slowing attackers + disabling electronic gadgets temporarily.',
-    primary: 'AR-15.50 / MPX', secondary: 'P226 MK 25', secondaryGadget: 'Impact Grenade / Bulletproof Camera', speed: '2-speed / 2-armor',
+    primary: 'MPX / AR-15.50', secondary: 'P226 Mk 25', secondaryGadget: 'Nitro Cell / PROXIMITY ALARM', speed: '2-speed / 2-armor',
     intro: 'Tubarao is the slow-and-deny defender. His Zoto Canisters slow attackers and disable their electronics — strong against fast-push attack comps.',
     strengths: ['Slows attackers + disables electronics', 'Three canisters = three deny zones', 'Strong primary (AR-15.50)', 'Versatile secondary'],
     counterPicks: ['Twitch (drones destroy Zoto canisters)', 'IQ (scanner finds them)'],
@@ -805,12 +805,16 @@ function renderOperatorPost(opName, opIndex) {
 
   // Official changes to this operator's own gadget or weapons in the current
   // patch, rendered from the one reviewed season snapshot (r6-season.js).
-  const patchChanges = balanceChangesFor(opName)
+  const currentChanges = balanceChangesFor(opName)
+  const patch = currentChanges.length ? CURRENT_R6_SEASON : {
+    code: 'Y11S3.1', patchDateLabel: 'September 22, 2026', patchNotesUrl: Y11S31_PATCH_NOTES_URL,
+  }
+  const patchChanges = currentChanges.length ? currentChanges : Y11S31_BALANCE_CHANGES.filter(change => change.operators.includes(opName))
   const patchSection = patchChanges.length ? `
     <div class="callout patch">
-      <h3>${escape(CURRENT_R6_SEASON.code)} update (${escape(CURRENT_R6_SEASON.patchDateLabel)})</h3>
+      <h3>${escape(patch.code)} update (${escape(patch.patchDateLabel)})</h3>
       <ul>${patchChanges.map((c) => `<li><strong>${escape(c.item)}:</strong> ${escape(c.summary)}</li>`).join('')}</ul>
-      <p>Source: <a href="${escape(CURRENT_R6_SEASON.patchNotesUrl)}" rel="noopener">Ubisoft’s official ${escape(CURRENT_R6_SEASON.code)} patch notes</a>.</p>
+      <p>Source: <a href="${escape(patch.patchNotesUrl)}" rel="noopener">Ubisoft’s official ${escape(patch.code)} patch notes</a>.</p>
     </div>` : ''
 
   const sitesSection = `

@@ -33,7 +33,7 @@ test('screenshots per review match the VOD Lambda caps', () => {
 test('prices and plan names come from the shared config', () => {
   assert.deepEqual(
     Object.values(PLAN_FACTS).map((plan) => [plan.label, plan.monthlyUsd]),
-    [['Basic', 0], ['Pro', 12], ['Elite', 39], ['Champion', 70]],
+    [['Free preview', 0], ['Basic', 1.99], ['Pro', 4.99], ['Elite', 9.99], ['Champion', 19.99]],
   )
 })
 

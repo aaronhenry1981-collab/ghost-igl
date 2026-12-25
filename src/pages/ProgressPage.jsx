@@ -207,6 +207,7 @@ function ProgressContent() {
     return () => { cancelled = true }
   }, [authLoading, user, isAdmin, authedRequest])
 
+  const latestReview = sessions.find(session => session.reviewDrill)
   const evidenceMap = useMemo(() => profile?.progressEvidence?.skills || {}, [profile])
   const savedR6 = account?.game_profiles?.r6 || {}
   const trackerIdentity = resolveR6TrackerIdentity(account)
@@ -386,6 +387,13 @@ function ProgressContent() {
 
       {!loading && tab === 'focus' && (
         <div className="progress-view">
+          {latestReview && (
+            <section className="progress-priorities" aria-label="Next drill">
+              <h2>Your next drill</h2>
+              <p>{latestReview.reviewDrill}</p>
+              <Link to="/vod">Review your next screenshot</Link>
+            </section>
+          )}
           <FocusCard skill={focus} evidence={focusEvidence} status={focusStatus} onChoose={() => chooseFocus(focus.id)} />
 
           <section className="progress-priorities">

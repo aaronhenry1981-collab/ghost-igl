@@ -82,7 +82,7 @@ async function requirePaidAccess(user) {
     if (row?.cognito_sub === user.sub &&
       typeof row.email === 'string' && row.email.trim().toLowerCase() === email &&
       ['active', 'trialing'].includes(row.status) &&
-      ['pro', 'elite', 'champion'].includes(row.plan) &&
+      ['basic', 'pro', 'elite', 'champion'].includes(row.plan) &&
       Number.isFinite(Date.parse(row.current_period_end || '')) &&
       Date.parse(row.current_period_end) > Date.now()) return true
   }
@@ -157,6 +157,7 @@ function sessionSummaries(items) {
     if (e.report) {
       if (e.report.result) s.result = e.report.result
       if (e.report.rpDelta != null) s.rpDelta = e.report.rpDelta
+      if (e.phase === 'round-review' && typeof e.report.mechanics?.drill === 'string') s.reviewDrill = e.report.mechanics.drill
       if (e.report.mechanics?.dominant) s.dominantCause = e.report.mechanics.dominant
     }
   }

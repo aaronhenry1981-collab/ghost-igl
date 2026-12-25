@@ -138,7 +138,7 @@ test('resolveBilling: scheduled cancellation keeps access and reports cancelling
 
 test('resolveBilling: no rows is Basic with status none; unavailable ledger is unknown, not Basic', () => {
   assert.equal(resolveBilling([], { now: NOW }).status, 'none')
-  assert.equal(resolveBilling([], { now: NOW }).planLabel, 'Basic')
+  assert.equal(resolveBilling([], { now: NOW }).planLabel, 'Free preview')
   const unknown = resolveBilling(null, { now: NOW, available: false })
   assert.equal(unknown.status, 'unknown')
   assert.equal(unknown.plan, null)

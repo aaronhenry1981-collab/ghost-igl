@@ -2,34 +2,24 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import {
-  DEFAULT_FOUNDING_END_ISO,
   membershipIdempotencyKey,
   membershipIntegrationIdentifier,
   resolveMembershipOffer,
 } from './membership-checkout.mjs'
 
-test('Pro preserves the founding price without a trial before the deadline', () => {
-  const offer = resolveMembershipOffer('pro', Date.parse(DEFAULT_FOUNDING_END_ISO) - 1)
-  assert.equal(offer.priceId, 'price_1TPtOKJNddvjgWcg47I16AQp')
-  assert.equal(offer.trialDays, 0)
-  assert.equal(offer.founding, true)
-})
-
-test('Pro switches new buyers to the regular price after the deadline', () => {
-  const offer = resolveMembershipOffer('pro', Date.parse(DEFAULT_FOUNDING_END_ISO) + 1)
-  assert.equal(offer.priceId, 'price_1TLEtrJNddvjgWcg9iTWJoLS')
-  assert.equal(offer.trialDays, 0)
-  assert.equal(offer.founding, false)
-})
-
-test('Elite and Champion do not receive a trial', () => {
-  assert.equal(resolveMembershipOffer('elite').trialDays, 0)
-  assert.equal(resolveMembershipOffer('champion').trialDays, 0)
-  assert.equal(resolveMembershipOffer('unknown'), null)
+test('current monthly offers select the four live price records without a trial', () => {
+  const expected = {
+    basic: 'price_1UqRGoJNddvjgWcg7SDZvRQ1', pro: 'price_1UqREUJNddvjgWcgSPPPUCMI',
+    elite: 'price_1UqREVJNddvjgWcgnubdPiBJ', champion: 'price_1UqREVJNddvjgWcg0eHRdWKH',
+  }
+  for (const [tier, priceId] of Object.entries(expected)) {
+    assert.deepEqual(resolveMembershipOffer(tier), { tier, priceId, trialDays: 0, founding: false })
+  }
+  for (const value of ['free', 'unknown', 'constructor']) assert.equal(resolveMembershipOffer(value), null)
 })
 
 test('integration identifier has Stripe-required eight-letter suffix', () => {
-  const id = membershipIntegrationIdentifier(() => Uint8Array.from([0, 1, 2, 3, 4, 5, 6, 7]))
+  const id = membershipIntegrationIdentifier(membershipIdempotencyKey('test-user', 'basic', 0))
   assert.match(id, /^recon6_membership_[a-z]{8}$/)
 })
 

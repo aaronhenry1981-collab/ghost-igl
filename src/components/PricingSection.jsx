@@ -1,12 +1,10 @@
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AI_USAGE_PACK_AMOUNT } from '../config/stripe'
-import { isFoundingOpen } from '../config/founding'
 import { FREE_MAP_NAMES, PLAN_FACTS } from '../config/planFacts'
 import { useAuth } from '../hooks/useAuth'
 import { API_URL, getCurrentUser, getSession, getIdToken } from '../lib/cognito'
 import { track } from '../utils/analytics'
-import FoundingCountdown from './FoundingCountdown'
 import MembershipCheckoutButton from './MembershipCheckoutButton'
 import { hasStripeBilling } from '../lib/billingNavigation'
 
@@ -47,38 +45,28 @@ async function openStripePortal() {
 const PRICING = [
   {
     tier: 'Basic',
-    tierKey: 'free',
-    audience: `For trying Recon 6 on ${FREE_MAP_NAMES}`,
-    price: 'Free',
-    period: '',
-    desc: 'Free Bank and Coastline strategy previews, plus the operator catalog.',
-    link: '/auth?mode=signup&redirect=%2Fstrats',
-    features: [
-      'Bank and Coastline sample maps with basic attack and defense plans',
-      'Operator lineups and role guidance',
-      'Map, site, and key-callout reference',
-      'No paid AI usage required',
-      'Upgrade only when you want analysis or live tools',
-    ],
+    tierKey: 'basic',
+    audience: 'For your first personal round review',
+    period: '/mo',
+    desc: 'Upload a gameplay screenshot and take a drill into your next game.',
+    features: ['One personal screenshot review per month', 'One screenshot per review', 'Saved drill in Road to Champion'],
+    cta: 'Start Basic',
   },
   {
     tier: 'Pro',
     tierKey: 'pro',
     audience: 'For the solo ranked grinder',
-    price: '$9',
-    regularPrice: '$12',
     period: '/mo',
     desc: 'Advanced strategies, AI analysis, and the optional PC Live Coach.',
     anchor: `Less than one 1-on-1 session ($${COACHING_SINGLE_SESSION_USD}) — and it coaches every round.`,
-    founding: true,
     featured: true,
     trialDays: 0,
     features: [
       'Paid membership — billing starts at checkout',
       'Everything in Basic',
       '+ Advanced Pro strategies and utility plans',
-      '+ AI VOD breakdowns tied to your screenshots',
-      '+ 20 VOD review sessions each month',
+      '+ AI screenshot reviews',
+      '+ 20 screenshot reviews each month',
       '+ Recon 6 Command desktop coach for Windows',
       '+ Match prep scaled to solo, duo, or full stack',
       '+ Website AI hard limit — no surprise overage charges',
@@ -88,7 +76,6 @@ const PRICING = [
     tier: 'Elite',
     tierKey: 'elite',
     audience: 'For players who review their matches every week',
-    price: '$39',
     period: '/mo',
     desc: 'The full self-service coaching system for players who use Recon 6 every week.',
     advanced: true,
@@ -106,7 +93,6 @@ const PRICING = [
     tier: 'Champion',
     tierKey: 'champion',
     audience: 'For players who want live coaching with Aaron',
-    price: '$70',
     period: '/mo',
     desc: 'High-touch coaching: everything in Elite plus two live sessions with Aaron every month.',
     cta: 'Start Champion membership',
@@ -148,17 +134,17 @@ const UPPER_TIERS = [
 
 const COMPARE_PLANS = ['Basic', 'Pro', 'Elite', 'Champion']
 const COMPARE_ROWS = [
-  ['Price', 'Free', `${usd(PRO.monthlyUsd)}/mo`, `${usd(ELITE.monthlyUsd)}/mo`, `${usd(CHAMPION.monthlyUsd)}/mo`],
+  ['Price', `${usd(PLAN_FACTS.basic.monthlyUsd)}/mo`, `${usd(PRO.monthlyUsd)}/mo`, `${usd(ELITE.monthlyUsd)}/mo`, `${usd(CHAMPION.monthlyUsd)}/mo`],
   ['Strategy plans', `${FREE_MAP_NAMES} samples`, 'Advanced Pro strategies', '+ premium tactics', 'Everything in Elite'],
-  ['AI VOD reviews a month', '—', PRO.aiReviewsPerMonth, ELITE.aiReviewsPerMonth, CHAMPION.aiReviewsPerMonth],
-  ['Screenshots per review', '—', PRO.screenshotsPerReview, ELITE.screenshotsPerReview, CHAMPION.screenshotsPerReview],
+  ['AI screenshot reviews a month', PLAN_FACTS.basic.aiReviewsPerMonth, PRO.aiReviewsPerMonth, ELITE.aiReviewsPerMonth, CHAMPION.aiReviewsPerMonth],
+  ['Screenshots per review', PLAN_FACTS.basic.screenshotsPerReview, PRO.screenshotsPerReview, ELITE.screenshotsPerReview, CHAMPION.screenshotsPerReview],
   ['Recon 6 Command desktop coach (Windows)', '—', 'Included', 'Included', 'Included'],
   ['Recurring-mistake reports and weekly practice goals', '—', '—', 'Included', 'Included'],
   ['Live 1:1 coaching sessions with Aaron', '—', '—', '—', `${CHAMPION.liveSessionsPerMonth} a month`],
 ]
 
 export default function PricingSection({ externalError = null }) {
-  const { user, isPro, isAdmin, plan, account } = useAuth()
+  const { isPro, isAdmin, plan, account } = useAuth()
   const accessWithoutBilling = (isAdmin || isPro) && !hasStripeBilling(account)
   const [portalLoading, setPortalLoading] = useState(false)
   const [portalError, setPortalError] = useState(null)
@@ -181,14 +167,9 @@ export default function PricingSection({ externalError = null }) {
     <section className="section section-dark" id="pricing">
       <div className="section-header">
         <div className="section-label">Pricing</div>
-        <h2>Start With Pro. Upgrade Only When You Use More.</h2>
-        <p>Pro is the default paid plan: full strategies, AI review, and the desktop coach for $12/month.</p>
+        <h2>Choose your monthly coaching plan</h2>
+        <p><Link to="/vod?demo=1">See the free round review sample</Link> or start a membership to review your own gameplay.</p>
       </div>
-      {isFoundingOpen() && (
-        <div style={{ display: 'flex', justifyContent: 'center', maxWidth: 720, margin: '0 auto 2rem' }}>
-          <FoundingCountdown variant="banner" />
-        </div>
-      )}
 
       <div className="pricing-reassure">
         <div className="pricing-reassure-item">
@@ -217,60 +198,25 @@ export default function PricingSection({ externalError = null }) {
           existing subscribers (config/stripe.js + useAuth tier_scope). */}
       <div className="pricing-grid">
         {PRICING.filter((p) => showAdvancedPlans || !p.advanced).map((p) => {
-          const foundingOpen = isFoundingOpen()
-          const displayPrice = p.founding && !foundingOpen && p.regularPrice ? p.regularPrice : p.price
-          const showFounding = p.founding && foundingOpen
-          const showRegular = showFounding && p.regularPrice
           return (
           <div className={`pricing-card${p.featured ? ' featured' : ''}`} key={p.tier}>
             {p.featured && <div className="pricing-popular">Recommended start</div>}
             <div className="pricing-tier">{p.tier}</div>
             <p className="pricing-for">{p.audience}</p>
             <div className="pricing-price">
-              {showRegular && (
-                <span
-                  style={{
-                    display: 'inline-block',
-                    marginRight: 8,
-                    color: 'rgba(255,255,255,0.4)',
-                    textDecoration: 'line-through',
-                    fontSize: '0.75em',
-                    verticalAlign: 'middle',
-                  }}
-                >
-                  {p.regularPrice}
-                </span>
-              )}
-              {displayPrice}
+              {usd(PLAN_FACTS[p.tierKey].monthlyUsd)}
               {p.period && <span>{p.period}</span>}
             </div>
             {p.anchor && <p className="pricing-anchor">{p.anchor}</p>}
-            {showFounding && (
-              <div
-                style={{
-                  display: 'inline-block',
-                  padding: '3px 10px',
-                  marginBottom: '0.5rem',
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                  color: '#ff9b5c',
-                  background: 'rgba(255,155,92,0.12)',
-                  border: '1px solid rgba(255,155,92,0.4)',
-                  borderRadius: 999,
-                }}
-              >
-                Founding rate — locked for life
-              </div>
-            )}
             <p className="pricing-desc">{p.desc}</p>
             <ul className="pricing-features">
               {p.features.map((f) => (<li key={f}>{f}</li>))}
             </ul>
-            {accessWithoutBilling && p.price !== 'Free' ? (
+            {accessWithoutBilling ? (
               <Link to="/account" className={`btn ${p.featured ? 'btn-primary' : 'btn-outline'}`}>
                 View account access
               </Link>
-            ) : isPro && p.price !== 'Free' ? (
+            ) : hasStripeBilling(account) && (isPro || plan === 'basic') ? (
               <button
                 type="button"
                 onClick={handleManageSubscription}
@@ -279,22 +225,11 @@ export default function PricingSection({ externalError = null }) {
               >
                 {portalLoading ? 'Opening…' : p.tierKey === plan ? 'Manage Subscription' : 'Change Plan'}
               </button>
-            ) : p.price === 'Free' && user ? (
-              <Link to="/strats" className={`btn ${p.featured ? 'btn-primary' : 'btn-outline'}`}>
-                Go to Strats
-              </Link>
-            ) : p.price === 'Free' ? (
-              <Link
-                to={p.link}
-                onClick={() => track('Free Tier CTA Click', { location: 'pricing-card' })}
-                className={`btn ${p.featured ? 'btn-primary' : 'btn-outline'}`}
-              >
-                Get Started Free
-              </Link>
             ) : (
               <MembershipCheckoutButton
                 tier={p.tierKey}
                 location="pricing-card"
+                returnPath="/pricing"
                 onError={(error) => setCheckoutError(error.message || 'Could not open secure checkout.')}
                 className={`btn ${p.featured ? 'btn-primary' : 'btn-outline'}`}
               >

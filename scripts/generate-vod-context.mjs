@@ -45,6 +45,7 @@ const ctx = {
     released: CURRENT_R6_SEASON.patchDate,
     verified_on: CURRENT_R6_SEASON.verifiedOn,
     source: CURRENT_R6_SEASON.patchNotesUrl,
+    ranked_playlists: CURRENT_R6_SEASON.rankedPlaylists,
     balance_changes: CURRENT_R6_SEASON.balanceChanges.map((c) => ({ operators: [...c.operators], item: c.item, change: c.summary })),
     noor_horus_lance_fixes: [...CURRENT_R6_SEASON.noorFixes],
     guidance: 'Use these numbers when a round depends on them. The Noor lines describe fixed bugs: never suggest one as a tactic or counterplay.',

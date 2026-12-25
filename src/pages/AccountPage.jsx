@@ -61,7 +61,7 @@ function AccountContent() {
   const authedFetch = useOwnerRequest()
 
   useEffect(() => {
-    if (!authLoading && !user) navigate('/auth?redirect=/account')
+    if (!authLoading && !user) navigate('/auth?redirect=' + encodeURIComponent('/account' + window.location.search), { replace: true })
   }, [authLoading, user, navigate])
 
   useEffect(() => {
@@ -87,6 +87,7 @@ function AccountContent() {
           if (cancelled) return
           const event = checkoutReturnEvent('success', { verifiedPayment: true })
           if (event) track(event.name, event.props)
+          navigate('/vod', { replace: true })
         } else if (checkoutStatus === 'success') {
           setCheckoutNotice('Payment is still confirming. Your account is safe — reload this page in a moment to refresh access.')
         }
@@ -97,7 +98,7 @@ function AccountContent() {
       }
     })()
     return () => { cancelled = true; controller.abort() }
-  }, [user, authedFetch, checkoutStatus, checkoutSessionId])
+  }, [user, authedFetch, checkoutStatus, checkoutSessionId, navigate])
 
   async function saveProfile(e) {
     e.preventDefault()
@@ -383,8 +384,8 @@ function AccountContent() {
         {canShowPilotEntry({ isAdmin, apiBase: import.meta.env.VITE_LIVE_COACH_API_BASE_URL }) && <p><Link to="/live-coaching">Browser coaching private pilot</Link> checks the approved account, remaining grant and fixed expiry before capture starts.</p>}
         <ul className="account-access-list">
           <AccessItem enabled allow="Map strats, operator picks, community access" />
-          <AccessItem enabled={isPaid || isAdmin} allow="Ban targets and pick recommendations matched to your role and rank" note="Pro+" />
-          <AccessItem enabled={isPaid || isAdmin} allow="Round-by-round VOD breakdowns from your screenshots" note="Pro+" />
+          <AccessItem enabled={isPro || isAdmin} allow="Ban targets and pick recommendations matched to your role and rank" note="Pro+" />
+          <AccessItem enabled={isPaid || isAdmin} allow="Personal screenshot review and saved practice drill" note="Basic+" />
           <AccessItem enabled={isPro || isAdmin} allow="Recon 6 Command desktop coach for Windows" note="Pro+" />
           <AccessItem enabled={plan === 'elite' || plan === 'champion' || isAdmin} allow="Champion-level strategies, premium tactics, and 10-image VOD sessions" note="Elite+" />
           <AccessItem enabled={plan === 'champion' || isAdmin} allow="Two live 1:1 coaching sessions with Aaron each month" note="Champion" />

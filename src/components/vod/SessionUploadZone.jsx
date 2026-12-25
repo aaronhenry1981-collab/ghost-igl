@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useMemo } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useGameData } from '../../hooks/useGameData'
 import { useActiveGame } from '../../hooks/useActiveGame'
 import { preflightVodUpload } from '../../api/vodUploadSize.mjs'
@@ -27,7 +27,7 @@ export default function SessionUploadZone({ onUpload, tier = 'pro', disabled = f
   const { activeGameId } = useActiveGame()
   const { data, gameMeta } = useGameData()
 
-  const maxImages = tier === 'pro' ? MAX_IMAGES_PRO : MAX_IMAGES_CHAMPION
+  const maxImages = tier === 'basic' ? 1 : tier === 'pro' ? MAX_IMAGES_PRO : MAX_IMAGES_CHAMPION
 
   // Maps from the active game's data, fall back to empty.
   const playableMaps = useMemo(() => {
@@ -68,9 +68,9 @@ export default function SessionUploadZone({ onUpload, tier = 'pro', disabled = f
 
   const addFiles = useCallback((newFiles) => {
     setError(null)
-    const list = Array.from(newFiles).filter((f) => f.type.startsWith('image/'))
+    const list = Array.from(newFiles).filter((f) => ['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(f.type))
     if (list.length === 0) {
-      setError('No valid image files. Use PNG, JPG, or WebP.')
+      setError('Choose a PNG, JPG, WebP or GIF. For a HEIC photo, take a screenshot on your phone and choose that instead.')
       return
     }
     const oversized = list.find((f) => f.size > MAX_FILE_SIZE)
@@ -87,22 +87,21 @@ export default function SessionUploadZone({ onUpload, tier = 'pro', disabled = f
       setError(`Max ${maxImages} images per session on ${tier} tier — kept the first ${maxImages}`)
     }
     setFiles(combined)
-    Promise.all(combined.map((f) => new Promise((resolve) => {
-      const reader = new FileReader()
-      reader.onload = (e) => resolve({ name: f.name, dataUrl: e.target.result })
-      reader.readAsDataURL(f)
-    }))).then(setPreviews)
   }, [files, maxImages, tier, context, activeGameId])
+
+  useEffect(() => {
+    const next = files.map(file => ({ dataUrl: URL.createObjectURL(file) }))
+    setPreviews(next)
+    return () => next.forEach(preview => URL.revokeObjectURL(preview.dataUrl))
+  }, [files])
 
   function removeAt(idx) {
     const next = files.filter((_, i) => i !== idx)
     setFiles(next)
-    setPreviews((p) => p.filter((_, i) => i !== idx))
   }
 
   function clearAll() {
     setFiles([])
-    setPreviews([])
     setContext({ map: '', site: '', side: '', operator: '' })
     setError(null)
     if (inputRef.current) inputRef.current.value = ''
@@ -130,15 +129,14 @@ export default function SessionUploadZone({ onUpload, tier = 'pro', disabled = f
         onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files) }}
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => setDragging(false)}
-        onClick={() => files.length === 0 && !disabled && inputRef.current?.click()}
       >
         <input
           ref={inputRef}
           type="file"
           accept="image/png,image/jpeg,image/webp,image/gif"
-          multiple
+          multiple={maxImages > 1}
           style={{ display: 'none' }}
-          onChange={(e) => addFiles(e.target.files)}
+          onChange={(e) => { addFiles(e.target.files); e.target.value = '' }}
         />
 
         {files.length === 0 ? (
@@ -146,7 +144,7 @@ export default function SessionUploadZone({ onUpload, tier = 'pro', disabled = f
             <div className="upload-zone-icon">📸</div>
             <h3>Add a gameplay screenshot</h3>
             <p>Choose a clear frame showing the position or HUD you want to review.</p>
-            <span className="upload-zone-btn">Choose screenshots</span>
+            <button type="button" className="upload-zone-btn" disabled={disabled} onClick={() => inputRef.current?.click()}>Choose a screenshot</button>
             <p style={{ fontSize: '0.85rem', color: 'rgba(235,228,215,0.55)', marginTop: '1rem' }}>
               You can add up to {maxImages} screenshots within a combined 4 MiB encoded review limit; use fewer or smaller images if needed. Selected frames add context; they do not prove recurring habits or actions between frames.
             </p>

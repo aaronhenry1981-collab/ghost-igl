@@ -7,7 +7,7 @@ import {
   SPLIT_FIRE_LAUNCH_ANNOUNCEMENT,
   Y11S31_BALANCE_CHANGES,
   Y11S31_NOOR_FIXES,
-  Y11S31_PATCH_NOTES_URL,
+  Y11S41_PATCH_NOTES_URL,
   balanceChangesFor,
 } from './r6-season.js'
 import { LIVE_RULESET } from './operatorTraining.js'
@@ -24,14 +24,14 @@ const OFFICIAL = {
   'spas15-damage': { operators: ['Caveira', 'Thunderbird'], item: 'SPAS-15', before: '24 HP', after: '26 HP' },
 }
 
-test('live season is Operation Split Fire, patch Y11S3.1, sourced to the official notes', () => {
-  assert.equal(CURRENT_R6_SEASON.code, 'Y11S3.1')
-  assert.equal(CURRENT_R6_SEASON.season, 'Y11S3')
-  assert.equal(CURRENT_R6_SEASON.name, 'Operation Split Fire')
-  assert.equal(CURRENT_R6_SEASON.patchDate, '2026-09-22')
-  assert.equal(CURRENT_R6_SEASON.patchDateLabel, 'September 22, 2026')
-  assert.equal(CURRENT_R6_SEASON.patchNotesUrl, 'https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/3WMly2DNZqv1GpUK9GNGm5/y11s31-patch-notes')
-  assert.equal(CURRENT_R6_SEASON.sourceUrl, Y11S31_PATCH_NOTES_URL)
+test('live season is Operation Vital Signal, patch Y11S4.1, sourced to the official notes', () => {
+  assert.equal(CURRENT_R6_SEASON.code, 'Y11S4.1')
+  assert.equal(CURRENT_R6_SEASON.season, 'Y11S4')
+  assert.equal(CURRENT_R6_SEASON.name, 'Operation Vital Signal')
+  assert.equal(CURRENT_R6_SEASON.patchDate, '2026-12-15')
+  assert.equal(CURRENT_R6_SEASON.patchDateLabel, 'December 15, 2026')
+  assert.equal(CURRENT_R6_SEASON.patchNotesUrl, 'https://www.ubisoft.com/en-gb/game/rainbow-six/siege/news-updates/1nbdKLg2LMwkBmEtiWcQMr/y11s41-patch-notes')
+  assert.equal(CURRENT_R6_SEASON.sourceUrl, Y11S41_PATCH_NOTES_URL)
   assert.equal(UPCOMING_R6_SEASON, null, 'no next season has been reviewed')
   assert.equal(SPLIT_FIRE_LAUNCH_ANNOUNCEMENT.status, 'launched')
 })
@@ -53,7 +53,10 @@ test('every Y11S3.1 refinement change matches the official notes exactly', () =>
 })
 
 test('changes are attached to exactly the operators Ubisoft lists', () => {
-  const items = (name) => balanceChangesFor(name).map((c) => c.item).sort()
+  assert.deepEqual(balanceChangesFor('Osa').map(c => c.after), ['3'])
+  assert.deepEqual(balanceChangesFor('Flores').map(c => c.after), ['2.2 seconds', '4 m', '2 m'])
+  assert.equal(balanceChangesFor('Thorn')[0].after, 'Observation Blocker')
+  const items = (name) => Y11S31_BALANCE_CHANGES.filter(c => c.operators.includes(name)).map((c) => c.item).sort()
   assert.deepEqual(items('Buck'), ['Skeleton Key'])
   assert.deepEqual(items('Castle'), ['Armor Panel', 'M1014'])
   assert.deepEqual(items('Fenrir'), ['F-NATT Dread Mine'])
@@ -83,8 +86,8 @@ test('Noor guidance states the corrected behaviour and never the fixed bug as cu
 
 test('areas the Y11S3.1 notes do not change are carried over untouched', () => {
   assert.deepEqual([...CURRENT_R6_SEASON.rankedMapIds], [
-    'bank', 'border', 'calypso-casino', 'chalet', 'clubhouse', 'consulate', 'fortress',
-    'kafe', 'kanal', 'lair', 'nighthaven', 'oregon', 'theme-park', 'villa',
+    'bank', 'border', 'calypso-casino', 'chalet', 'clubhouse', 'coastline', 'consulate', 'fortress',
+    'kafe', 'kanal', 'lair', 'nighthaven', 'oregon', 'outback', 'villa',
   ])
   assert.equal(CURRENT_R6_SEASON.rankedVerifiedOn, '2026-08-23', 'the ranked facts keep their original verification date')
   assert.equal(CURRENT_R6_SEASON.officialMapIndexCount, 27)
@@ -95,9 +98,9 @@ test('areas the Y11S3.1 notes do not change are carried over untouched', () => {
 })
 
 test('training ruleset follows the central season snapshot', () => {
-  assert.equal(LIVE_RULESET.season, 'Operation Split Fire')
-  assert.equal(LIVE_RULESET.patch, 'Y11S3.1')
-  assert.equal(LIVE_RULESET.patchDate, '2026-09-22')
+  assert.equal(LIVE_RULESET.season, 'Operation Vital Signal')
+  assert.equal(LIVE_RULESET.patch, 'Y11S4.1')
+  assert.equal(LIVE_RULESET.patchDate, '2026-12-15')
   assert.deepEqual([...LIVE_RULESET.trainingPlaylists], ['Shooting Range', 'Clear House', 'Field Training', 'Quick Match', 'Custom Game'])
 })
 

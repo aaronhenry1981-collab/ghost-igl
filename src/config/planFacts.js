@@ -9,7 +9,7 @@
 // Trials: the deployed checkout grants none, so no trial fact exists here.
 import MAPS from '../data/maps.js'
 import { PLAN_LABEL } from './memberships.js'
-import { CHAMPION_CURRENT_AMOUNT, ELITE_CURRENT_AMOUNT, PRO_CURRENT_AMOUNT } from './stripe.js'
+import { BASIC_CURRENT_AMOUNT, CHAMPION_CURRENT_AMOUNT, ELITE_CURRENT_AMOUNT, PRO_CURRENT_AMOUNT } from './stripe.js'
 
 export const FREE_MAPS = Object.freeze(MAPS.filter((map) => map.freeSample && !map.comingSoon))
 export const MAP_COUNT = MAPS.filter((map) => !map.comingSoon).length
@@ -24,6 +24,7 @@ export const PLAN_FACTS = Object.freeze({
     label: PLAN_LABEL.free,
     monthlyUsd: 0,
   }),
+  basic: Object.freeze({ key: 'basic', label: PLAN_LABEL.basic, monthlyUsd: BASIC_CURRENT_AMOUNT, aiReviewsPerMonth: 1, screenshotsPerReview: 1 }),
   pro: Object.freeze({
     key: 'pro',
     label: PLAN_LABEL.pro,

@@ -20,7 +20,7 @@
 //   - aws/template.yaml stack params (StripePriceIdPro, ...).
 //   - The Stripe MCP / dashboard — these are real production IDs.
 
-import { isFoundingOpen } from './founding.js'
+export const BASIC_CURRENT_AMOUNT = 1.99
 
 // Resolves whether the founding window is currently active. Order of
 // precedence:
@@ -30,11 +30,7 @@ import { isFoundingOpen } from './founding.js'
 // This means the site auto-flips to regular pricing the moment the founding
 // deadline passes — no manual deploy required. Aaron can still force-flip
 // early via env var if he wants to end the promo before the deadline.
-const FOUNDING_ENV = (typeof import.meta !== 'undefined' ? import.meta.env?.VITE_STRIPE_FOUNDING_ACTIVE : null)
-export const STRIPE_FOUNDING_ACTIVE =
-  FOUNDING_ENV === 'false' ? false :
-  FOUNDING_ENV === 'true' ? true :
-  isFoundingOpen()
+export const STRIPE_FOUNDING_ACTIVE = false
 
 // Founding rates — sold during the founding window (currently through
 // May 31, 2026). Subscribers locked at this price for as long as they stay
@@ -54,19 +50,19 @@ export const ELITE_LEGACY_FOUNDING_AMOUNT = 29
 // Regular rates — flip to these after the founding window for new sign-ups.
 // New public Elite uses the former $39 digital-tier price. New Champion is
 // a separate $70 high-touch membership so coaching credits and access match.
-export const PRO_REGULAR_PRICE_ID = 'price_1TLEtrJNddvjgWcg9iTWJoLS'
-export const PRO_REGULAR_AMOUNT = 12
+export const PRO_REGULAR_PRICE_ID = 'price_1UqREUJNddvjgWcgSPPPUCMI'
+export const PRO_REGULAR_AMOUNT = 4.99
 
-export const ELITE_REGULAR_PRICE_ID = 'price_1TPtOYJNddvjgWcgfEWjzGnp'
-export const ELITE_CURRENT_AMOUNT = 39
+export const ELITE_REGULAR_PRICE_ID = 'price_1UqREVJNddvjgWcgnubdPiBJ'
+export const ELITE_CURRENT_AMOUNT = 9.99
 
 // New Champion is the high-touch membership: everything in Elite plus two
 // live coaching sessions each billing cycle. The environment override lets a
 // tested Stripe Payment Link be staged without hardcoding it into an older
 // build. The fallback keeps visitors on the coaching page until that link is
 // present, so nobody can reach a mismatched checkout.
-export const CHAMPION_MEMBERSHIP_PRICE_ID = import.meta.env?.VITE_CHAMPION_MEMBERSHIP_PRICE_ID || 'price_1TzrjiJNddvjgWcgw1DYSf88'
-export const CHAMPION_CURRENT_AMOUNT = 70
+export const CHAMPION_MEMBERSHIP_PRICE_ID = 'price_1UqREVJNddvjgWcg0eHRdWKH'
+export const CHAMPION_CURRENT_AMOUNT = 19.99
 
 // Resolved at runtime based on STRIPE_FOUNDING_ACTIVE — what the site should
 // link visitors to today.

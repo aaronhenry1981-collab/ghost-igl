@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import SessionUploadZone from '../components/vod/SessionUploadZone'
 import YoutubeSubmission from '../components/vod/YoutubeSubmission'
 import { SUPPORT_UI_ENABLED } from '../features/support/supportFlags'
@@ -11,7 +11,6 @@ import { useAuth } from '../hooks/useAuth'
 import { useActiveGame } from '../hooks/useActiveGame'
 import { useGameData } from '../hooks/useGameData'
 import { useSectionNavigate } from '../utils/sectionLink'
-import { isFoundingOpen, FOUNDING_END_SHORT, foundingTimeRemaining } from '../config/founding'
 import { FREE_MAP_NAMES } from '../config/planFacts'
 import { track } from '../utils/analytics'
 import { R6_DEMO_ANALYSIS } from '../data/vodDemoR6'
@@ -226,12 +225,12 @@ export default function VodPage() {
   const { activeGameId } = useActiveGame()
   const { gameMeta, data: gameData } = useGameData()
   const { analysis, loading, error, errorCode, usageError, savingEvidence, saveError, analyzeSession, retrySave, reset } = useVodAnalysis()
-  const tier = isAdmin ? 'champion' : plan === 'champion' ? 'champion' : plan === 'elite' ? 'elite' : 'pro'
+  const tier = isAdmin ? 'champion' : plan === 'champion' ? 'champion' : plan === 'elite' ? 'elite' : plan === 'basic' ? 'basic' : 'pro'
   const navigate = useNavigate()
   const goToPricing = useSectionNavigate('pricing')
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const canAnalyze = !!user && (isPro || isAdmin)
+  const canAnalyze = !!user && (plan === 'basic' || isPro || isAdmin)
   // Demo is now available for ALL 20 games. R6 gets its hand-tuned demo, 5
   // high-TAM games (CS2/VAL/LoL/Tekken/OW2) get hand-tuned demos, the rest
   // get a synthetic demo that uses the active game's real maps + cast.
@@ -285,14 +284,14 @@ export default function VodPage() {
       </div>
 
       <div className="vod-content">
-        {canAnalyze && !demoMode && SUPPORT_UI_ENABLED && <YoutubeSubmission />}
+
         {(
           <>
             {!authLoading && !user && !demoMode && (
               <div className="vod-gate">
                 <h3>Sign in to review your gameplay</h3>
                 <p>
-                  Sign in to your Recon 6 account — Pro, Elite, or Champion unlocks round-by-round breakdowns
+                  Sign in to your Recon 6 account — a paid membership unlocks round-by-round breakdowns
                   of your {displayName} screenshots.
                 </p>
                 <div className="vod-gate-actions">
@@ -306,9 +305,9 @@ export default function VodPage() {
 
             {user && !canAnalyze && !demoMode && (
               <div className="vod-gate">
-                <h3>Upgrade to Pro to review your gameplay</h3>
+                <h3>Get a personal screenshot review</h3>
                 <p>
-                  Free accounts get the {FREE_MAP_NAMES} round plans. Pro unlocks every map and
+                  Free accounts get the {FREE_MAP_NAMES} round plans. Basic includes one personal review each month. Pro adds more reviews and
                   the round-by-round breakdowns — upload a screenshot, get a specific fix.
                 </p>
                 <div className="vod-gate-actions">
@@ -324,6 +323,7 @@ export default function VodPage() {
               <>
                 <UsageStrip usage={vodUsage} isAdmin={isAdmin} goToPricing={goToPricing} goToUsage={() => navigate('/account')} />
                 <SessionUploadZone key={user?.id || 'signed-out'} onUpload={analyzeSession} tier={tier} />
+                {SUPPORT_UI_ENABLED && <YoutubeSubmission />}
                 {demoAvailable && (
                   <div className="vod-demo-hint">
                     Want to see what the analysis looks like first?{' '}
@@ -428,6 +428,9 @@ export default function VodPage() {
                         ? 'This correction is now part of your coaching evidence.'
                         : 'Your feedback is ready, but saving to Road to Champion is not confirmed. Retry saving without running another AI review.'}
                     </span>
+                    {analysis.roadmap_sync === 'saved' && (
+                      <Link to="/progress" className="btn btn-primary">Open my next drill</Link>
+                    )}
                     {analysis.roadmap_sync !== 'saved' && analysis.roadmap_retry && (
                       <button type="button" className="btn btn-outline" onClick={retrySave} disabled={savingEvidence}>
                         {savingEvidence ? 'Saving review...' : 'Retry saving review'}
@@ -446,41 +449,10 @@ export default function VodPage() {
                   <div className="vod-demo-convert">
                     <div className="vod-demo-convert-eyebrow">That was a sample — here's the real thing</div>
                     <h3>Get this breakdown on <em>your</em> matches</h3>
-                    <p>
-                      Add selected screenshots from a {displayName} match for visible observations and conditional
-                      practice advice. More frames add context, but do not establish a recurring habit or a continuous
-                      sequence of actions. {isFoundingOpen()
-                        ? `Founding rate locks for life if you join before ${FOUNDING_END_SHORT}.`
-                        : ''}
-                    </p>
+                    <p>Start Basic for $1.99/month to review one screenshot and save your next drill.</p>
                     <div className="vod-demo-convert-actions">
-                      <button
-                        type="button"
-                        onClick={() => { track('VOD Demo Convert Click', { type: 'pro', game: activeGameId }); goToPricing() }}
-                        className="btn btn-primary btn-lg"
-                      >
-                        {isFoundingOpen() ? 'Start Pro — $9/mo founding rate' : 'Start Pro — $12/mo'}
-                      </button>
-                      {!user && (
-                        <button
-                          type="button"
-                          onClick={() => { track('VOD Demo Convert Click', { type: 'free-signup', game: activeGameId }); navigate('/auth?redirect=/vod') }}
-                          className="btn btn-ghost"
-                        >
-                          Create a free account first
-                        </button>
-                      )}
+                      <Link to="/pricing" onClick={() => track('VOD Demo Convert Click', { game: activeGameId })} className="btn btn-primary">Review my round</Link>
                     </div>
-                    {isFoundingOpen() && (() => {
-                      const { days } = foundingTimeRemaining()
-                      return (
-                        <div className="vod-demo-convert-urgency">
-                          ⏳ Founding rate ends {FOUNDING_END_SHORT}
-                          {days > 0 ? ` — ${days} day${days === 1 ? '' : 's'} left` : ' — last day'}.
-                          Subscribe now and your rate never goes up.
-                        </div>
-                      )
-                    })()}
                     <div className="vod-demo-convert-trust">
                       <span>✓ 7-day money-back</span>
                       <span>✓ Cancel in one click</span>

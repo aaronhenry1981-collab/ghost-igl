@@ -105,7 +105,7 @@ export async function handler(event) {
 // existing app-plan path already ignores it — we add explicit handling.
 const COACHING_ADDON_PRICE_ID = process.env.COACHING_ADDON_PRICE_ID || 'price_1TsZtQJNddvjgWcgwPKVEYQm'
 const CHAMPION_MEMBERSHIP_PRICE_ID = process.env.STRIPE_CHAMPION_MEMBERSHIP_PRICE_ID || 'price_1TzrjiJNddvjgWcgw1DYSf88'
-const COACHING_CREDIT_PRICE_IDS = new Set([COACHING_ADDON_PRICE_ID, CHAMPION_MEMBERSHIP_PRICE_ID].filter(Boolean))
+const COACHING_CREDIT_PRICE_IDS = new Set([process.env.RECON_V2_CHAMPION_PRICE_ID, COACHING_ADDON_PRICE_ID, CHAMPION_MEMBERSHIP_PRICE_ID, 'price_1UqREVJNddvjgWcg0eHRdWKH'].filter(Boolean))
 const AI_USAGE_PACK_PRICE_ID = process.env.AI_USAGE_PACK_PRICE_ID || 'price_1TzrjoJNddvjgWcgzp9RSUOK'
 const AI_USAGE_PACK_CREDITS = parseInt(process.env.AI_USAGE_PACK_CREDITS || '100', 10)
 const BOOKING_API = process.env.BOOKING_API || 'https://u0k402df6j.execute-api.us-east-1.amazonaws.com/prod'
@@ -934,6 +934,8 @@ async function handlePaymentFailed(invoice, eventId, eventCreated) {
 function getPlanFromPrice(priceId) {
   if (!priceId) return null
   const proIds = [
+    process.env.RECON_V2_PRO_PRICE_ID,
+    'price_1UqREUJNddvjgWcgSPPPUCMI',
     process.env.STRIPE_PRO_PRICE_ID,
     process.env.STRIPE_PRO_FOUNDING_PRICE_ID,
     process.env.STRIPE_PRO_ALL_ACCESS_PRICE_ID,
@@ -944,6 +946,8 @@ function getPlanFromPrice(priceId) {
     'price_1TVUd3JNddvjgWcgShz9Ndg5',
   ].filter(Boolean)
   const eliteIds = [
+    process.env.RECON_V2_ELITE_PRICE_ID,
+    'price_1UqREVJNddvjgWcgnubdPiBJ',
     process.env.STRIPE_CHAMPION_PRICE_ID,
     process.env.STRIPE_CHAMPION_FOUNDING_PRICE_ID,
     process.env.STRIPE_CHAMPION_REGULAR_PRICE_ID,
@@ -954,7 +958,8 @@ function getPlanFromPrice(priceId) {
     'price_1TVUd0JNddvjgWcgIPWakA3S',
     'price_1TVUd6JNddvjgWcgc3csHICD',
   ].filter(Boolean)
-  const champIds = [CHAMPION_MEMBERSHIP_PRICE_ID].filter(Boolean)
+  if (priceId === 'price_1UqRGoJNddvjgWcg7SDZvRQ1' || priceId === process.env.RECON_V2_BASIC_PRICE_ID) return 'basic'
+  const champIds = [process.env.RECON_V2_CHAMPION_PRICE_ID, 'price_1UqREVJNddvjgWcg0eHRdWKH', CHAMPION_MEMBERSHIP_PRICE_ID].filter(Boolean)
   if (proIds.includes(priceId)) return 'pro'
   if (eliteIds.includes(priceId)) return 'elite'
   if (champIds.includes(priceId)) return 'champion'

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useAuth } from './useAuth'
 import { openMembershipCheckout } from '../lib/membershipCheckout'
 
-const PAID_TIERS = ['pro', 'elite', 'champion']
+const PAID_TIERS = ['basic', 'pro', 'elite', 'champion']
 
 // A signed-out player picks a plan, creates or signs into a verified account
 // on /auth, and comes back with ?checkout=<tier>. Resume the server-owned

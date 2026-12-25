@@ -129,10 +129,10 @@ function pricingResponse() {
   return [
     '**Recon 6 — Plans**',
     '',
-    '**Basic** — Free · Foundational strats, operator catalog, Discord',
-    '**Pro** — $12/mo · Advanced strats, AI VOD, PC Live Coach',
-    '**Elite** - $39/mo · Champion-level strategies, 60 VOD reviews, up to 10 screenshots per review',
-    '**Champion** — $70/mo · Everything in Elite + two live sessions with Aaron',
+    '**Basic** — $1.99/mo · One screenshot review and a saved drill',
+    '**Pro** — $4.99/mo · Advanced strategy plans and 20 screenshot reviews',
+    '**Elite** — $9.99/mo · 60 VOD reviews from screenshots, up to 10 screenshots per review',
+    '**Champion** — $19.99/mo · Everything in Elite and two live coaching sessions',
     '',
     `Subscribe at ${INFO_URL}/#pricing`,
   ].join('\n')
