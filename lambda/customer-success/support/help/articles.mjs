@@ -131,7 +131,7 @@ export const ARTICLES = Object.freeze([
     body: [
       '## Plans',
       '- Free sample: explore an example round review before subscribing.',
-      '- Basic ($1.99/month): one personal screenshot review each month and a saved drill.',
+      '- Basic: one personal screenshot review each month and a saved drill.',
       '- Pro: plans for every map and site, ban recommendations and enemy intel, AI VOD review and the Windows desktop app (beta).',
       '- Elite: everything in Pro, plus premium tactics and verified setups and a larger VOD review allowance.',
       '- Champion: everything in Elite, plus two live 1:1 coaching sessions a month. See "Coaching credits and booking sessions" before you book.',
