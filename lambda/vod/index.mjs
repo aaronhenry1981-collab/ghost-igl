@@ -933,6 +933,9 @@ async function callBedrock(gameId, images, userContext, tier, deadline = Date.no
       source: { type: 'base64', media_type: images[i].media_type, data: images[i].base64 },
     })
   }
+  const knownMap = typeof userContext.map === 'string' ? userContext.map.trim() || null : null
+  const knownSite = typeof userContext.site === 'string' ? userContext.site.trim() || null : null
+  const requiredLabels = JSON.stringify({ map: knownMap, site: knownSite, round_phase: 'unknown' })
   const hintParts = []
   if (userContext.map) hintParts.push(`Map: ${userContext.map}`)
   if (userContext.site) hintParts.push(`Site: ${userContext.site}`)
@@ -942,7 +945,7 @@ async function callBedrock(gameId, images, userContext, tier, deadline = Date.no
   const hintLine = hintParts.length ? `\n\nUser-supplied context (not visual proof; preserve these labels and describe conflicts as uncertainty): ${hintParts.join(' · ')}` : ''
   content.push({
     type: 'text',
-    text: `Analyze ${images.length === 1 ? 'this screenshot' : 'these screenshots as a single session — they\'re all from the same player, often the same match'}. The game is ${meta.name}. Return the strict JSON described in your system prompt.${hintLine}`,
+    text: `Analyze ${images.length === 1 ? 'this screenshot' : 'these screenshots as a single session — they\'re all from the same player, often the same match'}. The game is ${meta.name}. Return the strict JSON described in your system prompt.${hintLine}\nCopy these three fields into every per_image[].detected object exactly: ${requiredLabels}. Set session.detected_map to ${JSON.stringify(knownMap)}. Leave each missing label as the JSON literal null. Include one practical drill in practice_plan.this_week grounded in a visible observation. If a detail cannot be read, make the drill a way to verify it in the game.`,
   })
 
   const input = {
@@ -998,7 +1001,7 @@ async function invokeModel(input, modelId = MODEL_ID, deadline = Date.now() + RE
     modelId,
     system: [{ text: input.system }],
     messages,
-    inferenceConfig: { maxTokens: input.max_tokens },
+    inferenceConfig: { maxTokens: input.max_tokens, ...(modelId.includes('amazon.nova') ? { temperature: 0 } : {}) },
   })
   const response = await withRequestDeadline(signal => bedrock.send(command, { abortSignal: signal }), deadline)
   console.info('vod_model_usage', JSON.stringify({

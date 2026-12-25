@@ -1,55 +1,35 @@
-// R6 season facts for the SeasonCountdown badge (Strats and Meta pages) and
-// the static /countdown/ page (scripts/generate-countdown.mjs imports this
-// file), so the two can never disagree. Official Ubisoft sources only:
-// never guess a date.
-//
-// Keep these in step with CURRENT_R6_SEASON in src/data/r6-season.js. Once
-// the Y11S3.1 content update (aaronhenry1981-collab/ghost-igl#27) lands, the
-// season name and patch can be read from there instead.
-//
-// Maintenance:
-//   - When Ubisoft announces the next season's launch date and time, set
-//     NEXT_SEASON.launchAt. The badge and /countdown/ then count down to it.
-//   - When that season goes live, move it into LIVE_SEASON (with its official
-//     Battle Pass window) and set NEXT_SEASON.launchAt back to null.
-// Safety net: once NEXT_SEASON.launchAt has passed, or LIVE_SEASON's
-// official Battle Pass window has ended, the badge hides and /countdown/
-// tells players to check Ubisoft, so a stale season never sits on the page.
+import { CURRENT_R6_SEASON } from '../data/r6-season.js'
 
-// Verified 2026-09-25 against Ubisoft's official pages:
-//   - Battle Pass page: "Operation Split Fire Battle Pass, from September 1
-//     to December 1".
-//   - Season page: Operation Split Fire, Y11S3.
-//   - Y11S3.1 patch notes, dated September 22, 2026.
-//   - News page: no Y11S4 announcement.
+const current = CURRENT_R6_SEASON
+
+// Ubisoft's official Battle Pass window does not establish the next launch date.
 export const LIVE_SEASON = Object.freeze({
-  code: 'Y11S3',
-  name: 'Operation Split Fire',
-  startedOnLabel: 'September 1, 2026',
-  battlePassEndsOn: '2026-12-01',
-  battlePassEndsOnLabel: 'December 1, 2026',
-  battlePassWindowLabel: 'September 1 – December 1, 2026',
-  latestPatch: 'Y11S3.1',
-  latestPatchOnLabel: 'September 22, 2026',
-  verifiedOn: '2026-09-25',
-  verifiedOnLabel: 'September 25, 2026',
-  seasonUrl: 'https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/seasons/splitfire',
+  code: current.season,
+  name: current.name,
+  startedOnLabel: 'December 1, 2026',
+  battlePassEndsOn: '2027-03-01',
+  battlePassEndsOnLabel: 'March 1, 2027',
+  battlePassWindowLabel: 'December 1, 2026 – March 1, 2027',
+  latestPatch: current.code,
+  latestPatchOnLabel: current.patchDateLabel,
+  verifiedOn: current.verifiedOn,
+  verifiedOnLabel: new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'long', timeZone: 'UTC',
+  }).format(new Date(current.verifiedOn + 'T00:00:00Z')),
+  seasonUrl: current.seasonUrl,
   battlePassUrl: 'https://www.ubisoft.com/en-us/game/rainbow-six/siege/shop/battlepass',
-  latestPatchUrl: 'https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/3WMly2DNZqv1GpUK9GNGm5/y11s31-patch-notes',
+  latestPatchUrl: current.patchNotesUrl,
   newsUrl: 'https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates',
-  // Summarized from the official season page; shown on /countdown/.
   highlights: Object.freeze([
-    { title: 'Noor', text: 'a new Defender built to counter shield operators; his Horus Lance Launcher fires projectiles that pierce shields and destructible surfaces before erupting into flames.' },
-    { title: 'Legend Division', text: 'a SoloQ-only Ranked playlist for eligible top players, which Ubisoft says opens mid-season.' },
-    { title: 'Villa targeted map update', text: 'the basement and garage were redesigned, and the Living Room / Library bomb site moved downstairs.' },
-    { title: 'Balance changes', text: 'to operators and weapons at launch, followed by the Y11S3.1 patch on September 22, 2026.' },
+    { title: 'Doc', text: 'The E-Heal Monitor lets Doc heal or revive one teammate remotely.' },
+    { title: 'Ranked', text: 'Solo/Duo and Flex track ranks separately. Ranked opens at Clearance Level 30.' },
+    { title: 'Bank', text: 'The update adds cover and a quicker entry near Alley Access.' },
+    { title: 'MBZ-19', text: 'Jäger, Thunderbird and Warden can equip the new submachine gun.' },
   ]),
 })
 
 export const NEXT_SEASON = Object.freeze({
-  code: 'Y11S4',
-  // ISO timestamp from an official Ubisoft announcement, or null while the
-  // date is not announced (the case on 2026-09-25).
+  code: 'Y12S1',
   launchAt: null,
 })
 

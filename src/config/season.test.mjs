@@ -1,18 +1,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { CURRENT_R6_SEASON } from '../data/r6-season.js'
 import { LIVE_SEASON, NEXT_SEASON, SEASON_LABEL, NEXT_SEASON_LABEL, liveClaimEndsAt, seasonStatus } from './season.js'
 
 const live = { ...LIVE_SEASON, battlePassEndsOn: '2026-12-01' }
 const at = (iso) => Date.parse(iso)
 
-test('the live season is Operation Split Fire, consistent with r6-season.js', () => {
-  assert.equal(LIVE_SEASON.code, 'Y11S3')
-  assert.equal(LIVE_SEASON.name, 'Operation Split Fire')
-  assert.equal(LIVE_SEASON.latestPatch, 'Y11S3.1')
-  assert.equal(LIVE_SEASON.latestPatchOnLabel, 'September 22, 2026')
-  assert.equal(SEASON_LABEL, 'Y11S3 · Operation Split Fire')
-  assert.equal(NEXT_SEASON_LABEL, 'Y11S4')
-  assert.doesNotMatch(SEASON_LABEL, /Y11S2|System Override/)
+test('countdown and review use the same official season and patch', () => {
+  assert.equal(LIVE_SEASON.code, CURRENT_R6_SEASON.season)
+  assert.equal(LIVE_SEASON.name, CURRENT_R6_SEASON.name)
+  assert.equal(LIVE_SEASON.latestPatch, CURRENT_R6_SEASON.code)
+  assert.equal(LIVE_SEASON.latestPatchOnLabel, CURRENT_R6_SEASON.patchDateLabel)
+  assert.equal(LIVE_SEASON.latestPatchUrl, CURRENT_R6_SEASON.patchNotesUrl)
+  assert.ok(SEASON_LABEL.includes(CURRENT_R6_SEASON.name))
+  assert.equal(NEXT_SEASON_LABEL, 'Y12S1')
 })
 
 test('a next-season date is only ever an official timestamp, never a guess', () => {

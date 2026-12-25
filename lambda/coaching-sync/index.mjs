@@ -125,8 +125,8 @@ async function reserveDailyQuota(userId, count) {
     TableName: TABLE,
     Key: { userId, sk: `quota#${day}` },
     ConditionExpression: 'attribute_not_exists(#count) OR #count <= :remaining',
-    UpdateExpression: 'SET #count = if_not_exists(#count, :zero) + :inc, recordType = :type, ttl = :ttl',
-    ExpressionAttributeNames: { '#count': 'count' },
+    UpdateExpression: 'SET #count = if_not_exists(#count, :zero) + :inc, recordType = :type, #ttl = :ttl',
+    ExpressionAttributeNames: { '#count': 'count', '#ttl': 'ttl' },
     ExpressionAttributeValues: {
       ':remaining': DAILY_EVENT_LIMIT - count,
       ':zero': 0,
