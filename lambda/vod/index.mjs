@@ -86,7 +86,7 @@ const bedrock = new BedrockRuntimeClient({ region: process.env.AWS_REGION || 'us
 
 const SUBS_TABLE = process.env.SUBSCRIPTIONS_TABLE || 'ghost-igl-subscriptions'
 const PROFILES_TABLE = process.env.PROFILES_TABLE || 'ghost-igl-profiles'
-const MODEL_ID = process.env.VOD_MODEL_ID || 'us.amazon.nova-pro-v1:0'
+const MODEL_ID = process.env.VOD_MODEL_ID || 'us.amazon.nova-lite-v1:0'
 const BUDGET_MODEL_ID = process.env.VOD_READER_MODEL_ID || 'us.amazon.nova-lite-v1:0'
 const VOD_AI_ENABLED = !['0', 'false', 'off', 'no'].includes(String(process.env.VOD_AI_ENABLED || '1').toLowerCase())
 const VOD_ADMIN_DAILY_LIMIT = Math.max(1, parseInt(process.env.VOD_ADMIN_DAILY_LIMIT || '3', 10))
