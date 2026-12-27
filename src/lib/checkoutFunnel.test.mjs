@@ -53,3 +53,54 @@ test('a forged success URL does not count without verified paid membership', () 
   assert.equal(checkoutReturnEvent('success', { storage }), null)
   assert.equal(checkoutReturnEvent('success', { storage, verifiedPayment: true })?.name, 'Checkout Completed')
 })
+
+function withBlockedSessionStorage(run) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage')
+  let reads = 0
+  try {
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      configurable: true,
+      get() { reads++; throw new DOMException('Storage blocked by browser settings', 'SecurityError') },
+    })
+    run(() => reads)
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'sessionStorage', original)
+    else delete globalThis.sessionStorage
+  }
+}
+
+test('blocked browser storage cannot interrupt the pricing button before sign-in or checkout', () => {
+  withBlockedSessionStorage(() => {
+    assert.doesNotThrow(() => rememberCheckoutStart('basic', 'pricing-card'))
+  })
+})
+
+test('blocked browser storage cannot interrupt a verified return or emit untracked conversions', () => {
+  withBlockedSessionStorage(() => {
+    assert.equal(checkoutReturnEvent('success', { verifiedPayment: true }), null)
+    assert.equal(checkoutReturnEvent('cancelled'), null)
+  })
+})
+
+test('ordinary page views, plan handoffs and unverified returns do not read browser storage', () => {
+  withBlockedSessionStorage(reads => {
+    for (const status of [null, 'pro', 'success']) assert.equal(checkoutReturnEvent(status), null)
+    assert.equal(reads(), 0)
+    const storage = memoryStorage()
+    rememberCheckoutStart('basic', 'pricing-card', storage)
+    assert.equal(checkoutReturnEvent('success', { storage, verifiedPayment: true }).props.tier, 'basic')
+    assert.equal(reads(), 0)
+  })
+})
+
+test('read/write failures skip attribution and leave paid navigation independent of analytics', () => {
+  const denied = () => { throw new Error('Storage unavailable') }
+  const storage = memoryStorage()
+  rememberCheckoutStart('elite', 'pricing-card', storage)
+  const readOnly = { ...storage, setItem: denied }
+  assert.doesNotThrow(() => rememberCheckoutStart('pro', 'pricing-card', readOnly))
+  for (const broken of [readOnly, { ...storage, getItem: denied }, { ...storage, getItem: () => '{' }]) {
+    assert.equal(checkoutReturnEvent('success', { storage: broken, verifiedPayment: true }), null)
+    assert.equal(checkoutReturnEvent('cancelled', { storage: broken }), null)
+  }
+})
