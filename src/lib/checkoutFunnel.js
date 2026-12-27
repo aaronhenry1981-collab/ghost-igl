@@ -12,8 +12,11 @@
 const PENDING_KEY = 'recon:checkout-pending'
 const REPORTED_KEY = 'recon:checkout-reported'
 
-export function rememberCheckoutStart(tier, location, storage = globalThis.sessionStorage) {
+// A privacy setting can throw on the sessionStorage getter itself, before
+// getItem/setItem. Keep that read inside the same guard as the marker.
+export function rememberCheckoutStart(tier, location, storage) {
   try {
+    if (storage === undefined) storage = globalThis.sessionStorage
     storage?.setItem(PENDING_KEY, JSON.stringify({ tier, location, at: Date.now() }))
   } catch { /* storage blocked — tracking never blocks checkout */ }
 }
@@ -22,7 +25,7 @@ export function rememberCheckoutStart(tier, location, storage = globalThis.sessi
 // checkout is reported at most once, so reloading the success page does not
 // count a second purchase.
 export function checkoutReturnEvent(status, {
-  storage = globalThis.sessionStorage,
+  storage,
   verifiedPayment = false,
 } = {}) {
   if (status !== 'success' && status !== 'cancelled') return null
@@ -30,16 +33,16 @@ export function checkoutReturnEvent(status, {
   // checkout after /me confirms a real paid membership written by the Stripe
   // webhook. Cancelled returns do not claim that money changed hands.
   if (status === 'success' && !verifiedPayment) return null
-  let pending = null
+  let pending
   try {
-    pending = JSON.parse(storage?.getItem(PENDING_KEY) || 'null')
-  } catch { pending = null }
-  if (status === 'success' && !pending) return null
-  const marker = `${status}:${pending?.at || 'unknown'}`
-  try {
-    if (storage?.getItem(REPORTED_KEY) === marker) return null
-    storage?.setItem(REPORTED_KEY, marker)
-  } catch { /* storage blocked — report once for this page view */ }
+    if (storage === undefined) storage = globalThis.sessionStorage
+    if (!storage) return null
+    pending = JSON.parse(storage.getItem(PENDING_KEY) || 'null')
+    if (status === 'success' && !pending) return null
+    const marker = `${status}:${pending?.at || 'unknown'}`
+    if (storage.getItem(REPORTED_KEY) === marker) return null
+    storage.setItem(REPORTED_KEY, marker)
+  } catch { return null } // Skip attribution if we cannot read or deduplicate it.
   return {
     name: status === 'success' ? 'Checkout Completed' : 'Checkout Cancelled',
     props: {
