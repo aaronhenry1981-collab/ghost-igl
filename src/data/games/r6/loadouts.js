@@ -15,12 +15,12 @@ const LOADOUTS = {
     operators: [
       {
         name: 'Thermite',
-        primary: '556xi (1.5x)',
-        secondary: 'Desert Eagle (high damage backup)',
+        primary: '556xi (assault rifle)',
+        secondary: '5.7 USG or M45 MEUSOC',
         gadget: '2× Exothermic Charges (the wall openers)',
         secondary_gadget: 'Smoke Grenade or Stun Grenade (Stuns preferred)',
         counter_picks: 'Bandit / Kaid / Mute can deny Thermite — bring Thatcher to clear',
-        why: '556xi has the cleanest 4x scope option. Stun grenades flush defenders pre-breach.',
+        why: 'Use the 556xi to cover longer angles after opening a breach. Stun grenades can pressure defenders before the breach.',
       },
       {
         name: 'Hibana',
