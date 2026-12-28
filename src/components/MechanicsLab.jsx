@@ -379,13 +379,13 @@ export default function MechanicsLab({ value, onSave, rank, operatorEvidence, co
             <p className="mechanics-help">The live Coach must not invent a count from your POV. Use this lab when the scoreboard or HUD proves the numbers.</p>
             <div className="situation-controls">
               <FieldSelect label="Side" value={situation.side} onChange={(value) => setSituation({ ...situation, side: value })} options={[["attack", "Attack"], ["defense", "Defense"]]} />
-              <FieldNumber label="Your team alive" value={situation.ours} min={1} max={5} onChange={(value) => setSituation({ ...situation, ours: value })} />
-              <FieldNumber label="Opponents alive" value={situation.theirs} min={1} max={5} onChange={(value) => setSituation({ ...situation, theirs: value })} />
+              <FieldNumber label="Your team alive" value={situation.ours} min={1} max={5} invalid={situationResult.invalidFields?.includes('ours')} onChange={(value) => setSituation({ ...situation, ours: value })} />
+              <FieldNumber label="Opponents alive" value={situation.theirs} min={1} max={5} invalid={situationResult.invalidFields?.includes('theirs')} onChange={(value) => setSituation({ ...situation, theirs: value })} />
               <label className="situation-check"><input type="checkbox" checked={situation.planted} onChange={(event) => setSituation({ ...situation, planted: event.target.checked })} /><span>Defuser planted</span></label>
             </div>
-            <div className={`situation-plan is-${situationResult.state}`}>
+            <div className={`situation-plan is-${situationResult.state}`} aria-live="polite">
               <div><span>{situationResult.label}</span><strong>{situationResult.headline}</strong></div>
-              <ol>{situationResult.actions.map((action) => <li key={action}>{action}</li>)}</ol>
+              {situationResult.actions.length > 0 && <ol>{situationResult.actions.map((action) => <li key={action}>{action}</li>)}</ol>}
             </div>
             <p className="mechanics-notice">Live automation status: <b>NOT AUTOMATABLE</b> until a readable scoreboard/HUD supplies the count. The tactics are teachable now; the Coach may not guess the trigger.</p>
           </section>
@@ -524,9 +524,9 @@ export default function MechanicsLab({ value, onSave, rank, operatorEvidence, co
   )
 }
 
-function FieldNumber({ label, value, onChange, min = 0, max = 200 }) {
+function FieldNumber({ label, value, onChange, min = 0, max = 200, invalid }) {
   return (
-    <label className="mechanics-field"><span>{label}</span><input type="number" min={min} max={max} value={value ?? ''} placeholder="Unknown" onChange={(event) => onChange(event.target.value)} /></label>
+    <label className="mechanics-field"><span>{label}</span><input type="number" min={min} max={max} value={value ?? ''} placeholder="Unknown" aria-invalid={invalid || undefined} onChange={(event) => onChange(event.target.value)} /></label>
   )
 }
 

@@ -269,7 +269,11 @@ export const RANK_STANDARDS = [
 ]
 
 const norm = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '')
-const clampCount = (value) => Math.max(1, Math.min(5, Number(value) || 1))
+function parseCount(value) {
+  const count = typeof value === 'number' ? value
+    : typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value.trim()) ? Number(value) : NaN
+  return Number.isInteger(count) && count >= 1 && count <= 5 ? count : null
+}
 
 export function rankStandard(rank) {
   return RANK_STANDARDS.find((item) => item.match.test(String(rank || ''))) || RANK_STANDARDS[1]
@@ -516,28 +520,56 @@ export function recommendOperators(context = {}) {
 }
 
 export function situationPlan({ ours, theirs, side, planted = false } = {}) {
-  const us = clampCount(ours)
-  const them = clampCount(theirs)
+  const us = parseCount(ours)
+  const them = parseCount(theirs)
+  if (us === null || them === null) {
+    const invalidFields = [us === null && 'ours', them === null && 'theirs'].filter(Boolean)
+    return { label: 'Count not confirmed', state: 'invalid', headline: 'Enter whole numbers from 1 to 5 for both teams.', actions: [], invalidFields }
+  }
   const role = side === 'defense' ? 'defense' : 'attack'
   const label = `${us}v${them}`
+  const state = us === them ? 'even' : us > them ? 'advantage' : us === 1 ? 'clutch' : 'disadvantage'
+
+  // The objective changes as soon as the defuser is planted, including 5v5.
+  // Never give an opening/setup or pre-plant clock plan in this phase.
+  if (planted) {
+    if (role === 'attack') {
+      return { label, state, headline: 'Defuser planted: protect it until the timer expires.', actions: us === 1
+        ? ['Use cover and confirmed information to watch the defuser.', 'Take only necessary fights and reposition after contact.', 'Survive and prevent a disable; do not chase kills.']
+        : ['Use separate covered angles to watch the defuser.', 'Stay in trade distance without exposing the whole team at once.', 'Play the defuser timer and stop chasing kills.'] }
+    }
+    return { label, state, headline: 'Defuser planted: retake and disable it before the timer expires.', actions: us === 1
+      ? ['Use available information to find the defuser and the threats covering it.', 'Clear a safe route; avoid fighting multiple attackers at once.', 'Create a safe opportunity to disable the defuser before time runs out.']
+      : ['Coordinate a retake through a cleared route and trade contact.', 'Clear the attackers covering the defuser.', 'Have one player disable the defuser while the others cover.'] }
+  }
   if (us === 5 && them === 5) {
     return { label, state: 'even', headline: 'Build information before the first commitment.', actions: role === 'attack'
       ? ['Drone two connected rooms.', 'Assign breach, flank watch, and entry jobs.', 'Enter in trade distance; do not give the first isolated death.']
       : ['Finish the site setup.', 'Assign one early-information player and keep tradeable site pairs.', 'Do not spend two lives contesting the same doorway.'] }
   }
+  if (us === them) {
+    if (us === 1) {
+      return { label, state, headline: 'Even 1v1: play the objective and the remaining clock.', actions: role === 'attack'
+        ? ['Use fresh information to locate the defender.', 'Take a covered fight or plant if the route is safe.', 'Avoid exposing yourself without an objective reason.']
+        : ['Hold a covered line that denies access to the site.', 'Use available information before moving.', 'Make the attacker commit before the round clock expires.'] }
+    }
+    return { label, state, headline: 'Even numbers: use information and trade the next commitment.', actions: role === 'attack'
+      ? ['Confirm a safe objective route with fresh information.', 'Stay in trade distance and use utility before committing.', 'Leave enough time to plant.']
+      : ['Hold tradeable site positions.', 'Use information and utility to delay the execute.', 'Let the attacker commit before the round clock expires.'] }
+  }
   if (us > them) {
     return { label, state: 'advantage', headline: 'Protect the extra body; make the opponent take the risk.', actions: role === 'attack'
-      ? ['Keep pairs and secure the objective route.', 'Trade instead of hunting the last defenders.', planted ? 'Hold separate crossfires on the defuser.' : 'Use the body advantage to plant behind cover.']
-      : ['Collapse toward tradeable positions.', 'Hold crossfires and force the attackers through utility.', planted ? 'Retake together on one countdown.' : 'Let the clock force their execute.'] }
+      ? ['Keep pairs and secure the objective route.', 'Trade instead of hunting the last defenders.', 'Use the body advantage to plant behind cover.']
+      : ['Collapse toward tradeable positions.', 'Hold crossfires and force the attackers through utility.', 'Let the clock force their execute.'] }
   }
   if (us === 1) {
     return { label, state: 'clutch', headline: 'Do not fight the whole team at once.', actions: role === 'attack'
-      ? ['Use sound or a drone to isolate one defender.', 'Take one covered fight, then relocate.', planted ? 'Play the defuser clock from a new line.' : 'Prioritize a plant only when the route is actually clear.']
-      : ['Use cameras or sound before exposing.', 'Isolate the first attacker and change position after contact.', planted ? 'Create one safe defuse attempt; fake only if it pulls a fight.' : 'Let the round clock reduce their options.'] }
+      ? ['Use sound or a drone to isolate one defender.', 'Take one covered fight, then relocate.', 'Prioritize a plant only when the route is actually clear.']
+      : ['Use cameras or sound before exposing.', 'Isolate the first attacker and change position after contact.', 'Let the round clock reduce their options.'] }
   }
   return { label, state: 'disadvantage', headline: 'Create separate fights instead of a team-wide swing.', actions: role === 'attack'
-    ? ['Use utility to remove one angle.', 'Pair the nearest two players for a trade.', planted ? 'Stop hunting and play the objective clock.' : 'Choose one route and commit together before time disappears.']
-    : ['Give up isolated space and build one crossfire.', 'Use denial to split the execute.', planted ? 'Retake through one cleared route together.' : 'Force attackers to spend time clearing you.'] }
+    ? ['Use utility to remove one angle.', 'Pair the nearest two players for a trade.', 'Choose one route and commit together before time disappears.']
+    : ['Give up isolated space and build one crossfire.', 'Use denial to split the execute.', 'Force attackers to spend time clearing you.'] }
 }
 
 export const OPERATOR_TRAINING_API = {
